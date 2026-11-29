@@ -1,38 +1,51 @@
 # Deploying The Swallow's Tail
 
-Status, 29 Nov 2026, 17:05: **live on the github.io address, closed to
-crawlers. The domain has not moved.** `theswallowstail.com` still serves the
-Squarespace "Coming Soon".
+**Status, 29 November 2026, evening: LIVE at https://theswallowstail.com.**
+Shipped. Nothing is pending.
 
-    https://prodigalparadigm.github.io/theswallowstail/
+| | |
+| --- | --- |
+| Canonical address | `https://theswallowstail.com` (apex) |
+| www | 301 to the apex |
+| http | 301 to https |
+| HTTPS | enforced, certificate approved |
+| Serving | v1_2, index.html md5 `23391b1ae1f4ab34fd92f4e4dcd1279b` |
+| Indexable | yes, `robots.txt` open |
+| Source | `main` at root, Pages, repo `prodigalparadigm/theswallowstail` |
+| github.io address | now redirects to the apex, as Pages does once a CNAME exists |
 
-Canonical address chosen: the **apex**, `theswallowstail.com`. The page's own
-masthead kicker reads it that way, and so do flyer2fork.com, thekurultai.com,
-mastersori.com and rippertherecruiter.com. www will redirect to it.
+## How it was done, in the order it happened
 
-## Done, and verified
+1. Two unique files out of six downloads went into the repo untouched.
+2. `qa.mjs` and `proof.sh` written; `main` deliberately empty while the work
+   sat on `v1-build`, because publishing this domain was Kathleen's call.
+3. She cleared it: repo created public, Pages on, merged, live on github.io
+   with `robots.txt` closed so the test copy could not be indexed as canonical.
+4. The build record went to the Fables as a doc. The cloud desk read it,
+   accepted both rule breaches it flagged, and shipped v1_2: the byline under
+   Exhibit I, the Riemann row out of ember, and an erratum line because rule 4
+   says mistakes stay on the wall.
+5. Kathleen moved the DNS at Squarespace: four A records to 185.199.108-111.153
+   and `www` CNAME to `prodigalparadigm.github.io`, Squarespace's own records
+   removed.
+6. `CNAME.when-dns-moves` renamed to `CNAME`, `robots.txt` opened, pushed, and
+   the Pages custom domain set. The first attempt to enforce HTTPS was refused
+   because the certificate had not been issued; it was approved about a minute
+   later and enforcement went on cleanly.
 
-- `index.html` and `exhibits/TEMPLATE.html` are the two unique files out of the
-  six downloads (the three zips are byte-identical to each other, and so are
-  the three loose HTML files). The live page's md5 still matches the file as
-  delivered: `6f31e754c7887eb5caeb9d687260320c`. Nothing in it was edited.
-- `node qa.mjs` is 55 offline checks, green. House rules, HTML shape, and the
-  emblem's mathematics checked numerically.
-- `./proof.sh` is clean at 320, 390, 768 and 1100 CSS pixels, both files, no
-  horizontal overflow anywhere.
-- All four Wikipedia receipts return 200. So does the fonts stylesheet.
-- Checked live in a real browser: no console errors, both display fonts load,
-  the dial drives the curve, and the three marked features appear below u=0
-  and are gone at and above it, exactly as the caption claims.
-- `robots.txt` is closed, so this github.io copy cannot become the indexed
-  canonical copy of the domain.
-- `CNAME.when-dns-moves` is parked, not armed. No `CNAME` file exists, so the
-  github.io URL keeps working and Pages cannot claim the domain early.
+## If the domain ever has to come back off
 
-## Hers, and all that is left
+    gh api -X PUT repos/prodigalparadigm/theswallowstail/pages -f cname=
+    git mv CNAME CNAME.when-dns-moves
+    printf '# closed while the github.io copy is the only copy\nUser-agent: *\nDisallow: /\n' > robots.txt
+    node qa.mjs && git commit -am "Park the domain again" && git push
 
-**Step 1. The DNS move, in Squarespace** (Domains -> theswallowstail.com ->
-DNS). The same four records already set for flyer2fork.com:
+The harness checks the pairing, not a fixed state: exactly one of `CNAME` or
+`CNAME.when-dns-moves` must exist, and `robots.txt` has to match whichever it
+is. An armed domain with a closed `robots.txt` fails, and so does a parked one
+left open.
+
+## The DNS, for the record
 
     A      @      185.199.108.153
     A      @      185.199.109.153
@@ -40,52 +53,12 @@ DNS). The same four records already set for flyer2fork.com:
     A      @      185.199.111.153
     CNAME  www    prodigalparadigm.github.io
 
-Remove the Squarespace A records (198.185.159.x / 198.49.23.x) and the
-`www -> ext-sq.squarespace.com` CNAME, and unlink the domain from the
-Squarespace site so it does not put them back.
+Registrar and nameservers stay at Squarespace. The same five records run
+flyer2fork.com, thekurultai.com, mastersori.com and rippertherecruiter.com.
 
-Check it has taken before step 2:
-
-    dig +short theswallowstail.com          # expect the four 185.199.x addresses
-
-**Step 2. Arm the domain and open the door.** Only after step 1 resolves, or
-the github.io URL will redirect to a domain that is not there yet:
-
-    cd ~/claude_system/theswallowstail
-    git mv CNAME.when-dns-moves CNAME
-    printf 'User-agent: *\nAllow: /\n' > robots.txt
-    node qa.mjs          # it will note robots is now open; that is the point
-    git commit -am "Arm the custom domain and open to crawlers" && git push
-    gh api -X PUT repos/prodigalparadigm/theswallowstail/pages \
-      -f cname=theswallowstail.com -F https_enforced=true
-
-Then wait for the certificate (usually minutes, up to an hour) and check:
-
-    curl -sI https://theswallowstail.com | head -3
-    curl -sI https://www.theswallowstail.com | head -3   # expect a redirect to the apex
-
-If HTTPS will not enforce at first, it is the certificate still being issued.
-Wait and re-run the last `gh api` line.
-
-## Two content calls left for the house, not for the desk
-
-Both are judgments about the room's own rules, so they are not mine to make
-and the harness does not fail on them:
-
-1. **Rule 5, sign your desk.** Exhibit I has no byline. Which Fable built it
-   and when is recorded only on the board ("The cloud desk", "Hung - Exhibit I,
-   November 29, 2026") and in the footer's "Built by hand, November 2026". The
-   template gives every later exhibit an explicit byline line; the foyer
-   exhibit does not have one.
-2. **Rule 6, ember marks wrongness.** On the 1919 scoreboard, `.open` is ember
-   and `.fell` is blue, so the Riemann row reads in the wrongness color. It
-   defends: that row is where the prophecy was most wrong. But an unsolved
-   problem is not an error, and a reader who learned the color code from the
-   wrong-answer card may read it as one.
-
-## The sister link
+## Still open, and not blocking
 
 The foyer links scarceswallowtail.com as "the butterfly next door". That
-domain is also still on Squarespace, so until its DNS moves too the link lands
-on a Coming Soon page. Both are moving the same night; if one slips, this is
-the link that will look broken.
+domain is still on Squarespace serving a Coming Soon, so the link lands on a
+placeholder until its DNS moves too. It is the one visibly unfinished thing a
+reader can reach from here.

@@ -1,5 +1,2 @@
-# The github.io test copy is closed to crawlers so it cannot become
-# the indexed canonical copy of theswallowstail.com. Opened at cutover;
-# see DEPLOY.md step 4.
 User-agent: *
-Disallow: /
+Allow: /

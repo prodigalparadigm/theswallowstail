@@ -177,29 +177,36 @@ const near = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(1, Math.abs
 
 /* ---------- deploy artifacts ---------- */
 {
-  const cnameFile = join(ROOT, 'CNAME.when-dns-moves');
-  ok('CNAME parked, not armed', existsSync(cnameFile) && !existsSync(join(ROOT, 'CNAME')));
-  if (existsSync(cnameFile)) {
-    const host = readFileSync(cnameFile, 'utf8').trim();
-    const valid = ['theswallowstail.com', 'www.theswallowstail.com'];
-    ok('CNAME names the right host', valid.includes(host), host);
-    note('custom domain parked as ' + host + (host.startsWith('www.')
-      ? ' (apex will redirect to www)' : ' (www will redirect to apex)'));
-    /* DEPLOY.md step 4 must agree with the parked file, or the cutover sets
-       a domain the repo does not claim and Pages serves a 404. */
-    const dep = join(ROOT, 'DEPLOY.md');
-    if (existsSync(dep)) {
-      ok('DEPLOY.md step 4 agrees with the parked host',
-         readFileSync(dep, 'utf8').includes('-f cname=' + host),
-         'DEPLOY.md does not name ' + host);
-    }
-  }
+  const parkedFile = join(ROOT, 'CNAME.when-dns-moves');
+  const armedFile = join(ROOT, 'CNAME');
+  const parked = existsSync(parkedFile), armed = existsSync(armedFile);
+  /* Exactly one state. Both files at once means a half-finished cutover, and
+     neither means nothing claims the domain. */
+  ok('custom domain is in exactly one state', parked !== armed,
+     parked && armed ? 'both CNAME and CNAME.when-dns-moves exist' : 'neither exists');
+  const host = (armed ? readFileSync(armedFile, 'utf8')
+              : parked ? readFileSync(parkedFile, 'utf8') : '').trim();
+  const valid = ['theswallowstail.com', 'www.theswallowstail.com'];
+  ok('CNAME names the right host', valid.includes(host), host);
+  note('custom domain ' + (armed ? 'ARMED' : 'parked') + ' as ' + host + (host.startsWith('www.')
+    ? ' (apex will redirect to www)' : ' (www will redirect to apex)'));
+
   ok('robots.txt present', existsSync(join(ROOT, 'robots.txt')));
-  if (existsSync(join(ROOT, 'robots.txt'))) {
-    const r = readFileSync(join(ROOT, 'robots.txt'), 'utf8');
-    note(/Disallow: \/$/m.test(r)
-      ? 'robots.txt is closed: the github.io copy will not be indexed'
-      : 'robots.txt is OPEN: this copy is indexable');
+  const robots = existsSync(join(ROOT, 'robots.txt'))
+    ? readFileSync(join(ROOT, 'robots.txt'), 'utf8') : '';
+  const closed = /^Disallow: \/$/m.test(robots);
+  /* The pairing is what matters. A parked domain means the only copy is the
+     github.io one, which must not be indexed as canonical. An armed domain
+     means the real address is serving, and a closed robots.txt would hide it. */
+  ok('robots.txt matches the domain state', armed ? !closed : closed,
+     armed ? 'domain is armed but robots.txt is still closed'
+           : 'domain is parked but robots.txt is open');
+  note(closed ? 'robots.txt is closed to crawlers' : 'robots.txt is open to crawlers');
+
+  const dep = join(ROOT, 'DEPLOY.md');
+  if (existsSync(dep)) {
+    ok('DEPLOY.md names the same host',
+       readFileSync(dep, 'utf8').includes('cname=' + host), 'DEPLOY.md does not name ' + host);
   }
   ok('template still a template', /TODO/.test(src['exhibits/TEMPLATE.html']));
   /* Rule 5: sign your desk. The template ships the slot; a real exhibit must

@@ -19,7 +19,10 @@ its word:
   LOAD nothing except the two Google Fonts stylesheets. No local JS, CSS or
   images, no third-party script, frame or image
 - rule 5: every exhibit but the template has a filled-in byline, signed and
-  dated
+  dated, the foyer's Exhibit I included
+- rule 4: the erratum line stays on the wall
+- ember is not allowed on `.scoreboard .open`: the house ruled on 29 Nov 2026
+  that an open problem is not a mistake
 - ember (`--ember`) marks wrongness and nothing else
 - the uncited claim, the proof sketch and the 1919 ranking each carry their
   own label, and the harness fails if a label goes missing
@@ -38,7 +41,7 @@ its word:
 
     node qa.mjs
 
-56 checks, all offline, all free. **Every exhibit in `exhibits/` is picked up
+58 checks, all offline, all free. **Every exhibit in `exhibits/` is picked up
 automatically**, so a new one is covered the moment it lands. They cover the
 house rules above, the shape of the HTML, and the mathematics of the emblem: that the curve really is the
 repeated-root set of x^4 + u x^2 + v x + w, that the two marked cusps really

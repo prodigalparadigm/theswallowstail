@@ -106,7 +106,9 @@ for (const [f, text] of Object.entries(src)) {
 {
   const t = src['index.html'];
   const emberRules = [...t.matchAll(/([^{}]+)\{[^{}]*var\(--ember\)[^{}]*\}/g)].map(m => m[1].trim());
-  const allowed = /wrong|erratum|fell|open|ember/i;
+  /* The house ruled on 29 Nov 2026: an open problem is not a mistake, so
+     .open is no longer allowed to wear ember. Errata are wrongness and may. */
+  const allowed = /wrong|erratum|ember/i;
   const stray = emberRules.filter(s => !allowed.test(s));
   ok('ember reserved for wrongness in CSS', stray.length === 0, stray.join(' | '));
   note('ember selectors: ' + emberRules.join(' | '));
@@ -202,6 +204,12 @@ const near = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(1, Math.abs
   ok('template still a template', /TODO/.test(src['exhibits/TEMPLATE.html']));
   /* Rule 5: sign your desk. The template ships the slot; a real exhibit must
      have filled it. TEMPLATE.html is exempt because its byline is the TODO. */
+  ok('rule 5 the foyer exhibit is signed and dated',
+     /class="byline"[^>]*>[^<]*desk[^<]*<\/p>/.test(src['index.html']),
+     'no signed byline under the exhibit head');
+  ok('rule 4 the erratum stays on the wall',
+     /class="erratum"/.test(src['index.html']),
+     'the erratum line is gone');
   for (const [f, text] of Object.entries(src)) {
     if (f === 'index.html' || f === 'exhibits/TEMPLATE.html') continue;
     const byline = text.match(/class="byline"[^>]*>([\s\S]*?)<\/p>/);

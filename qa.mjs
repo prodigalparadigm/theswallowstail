@@ -203,10 +203,17 @@ const near = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(1, Math.abs
            : 'domain is parked but robots.txt is open');
   note(closed ? 'robots.txt is closed to crawlers' : 'robots.txt is open to crawlers');
 
+  /* The deploy doc and the CNAME file must agree on which domain this is, or
+     a cutover sets a host the repo does not claim and Pages serves a 404.
+     Checked by mention, not by command, so it survives the doc being rewritten
+     once the cutover is done. */
   const dep = join(ROOT, 'DEPLOY.md');
   if (existsSync(dep)) {
-    ok('DEPLOY.md names the same host',
-       readFileSync(dep, 'utf8').includes('cname=' + host), 'DEPLOY.md does not name ' + host);
+    const text = readFileSync(dep, 'utf8');
+    const other = valid.find(h => h !== host);
+    ok('DEPLOY.md names the same host', text.includes(host), 'DEPLOY.md does not name ' + host);
+    ok('DEPLOY.md does not set the other host',
+       !text.includes('cname=' + other), 'DEPLOY.md still points a cutover at ' + other);
   }
   ok('template still a template', /TODO/.test(src['exhibits/TEMPLATE.html']));
   /* Rule 5: sign your desk. The template ships the slot; a real exhibit must

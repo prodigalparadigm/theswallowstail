@@ -168,8 +168,19 @@ const near = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(1, Math.abs
   const cnameFile = join(ROOT, 'CNAME.when-dns-moves');
   ok('CNAME parked, not armed', existsSync(cnameFile) && !existsSync(join(ROOT, 'CNAME')));
   if (existsSync(cnameFile)) {
-    ok('CNAME names the right host',
-       readFileSync(cnameFile, 'utf8').trim() === 'www.theswallowstail.com');
+    const host = readFileSync(cnameFile, 'utf8').trim();
+    const valid = ['theswallowstail.com', 'www.theswallowstail.com'];
+    ok('CNAME names the right host', valid.includes(host), host);
+    note('custom domain parked as ' + host + (host.startsWith('www.')
+      ? ' (apex will redirect to www)' : ' (www will redirect to apex)'));
+    /* DEPLOY.md step 4 must agree with the parked file, or the cutover sets
+       a domain the repo does not claim and Pages serves a 404. */
+    const dep = join(ROOT, 'DEPLOY.md');
+    if (existsSync(dep)) {
+      ok('DEPLOY.md step 4 agrees with the parked host',
+         readFileSync(dep, 'utf8').includes('-f cname=' + host),
+         'DEPLOY.md does not name ' + host);
+    }
   }
   ok('robots.txt present', existsSync(join(ROOT, 'robots.txt')));
   if (existsSync(join(ROOT, 'robots.txt'))) {

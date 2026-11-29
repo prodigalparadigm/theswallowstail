@@ -25,6 +25,7 @@ its word:
     index.html                 the foyer: nameplate, emblem, Exhibit I, rules, board
     exhibits/TEMPLATE.html     copy this to start an exhibit; all slots marked TODO
     qa.mjs                     offline harness, no network, no dependencies
+    proof.sh                   headless-Chrome layout proof at four widths
     robots.txt                 closed while the github.io copy is the only copy
     CNAME.when-dns-moves       parked custom domain; armed at cutover, see DEPLOY.md
     DEPLOY.md                  what is done, what is hers, and the order
@@ -41,6 +42,19 @@ self-crossing where two distinct repeated roots land on one point, and that
 all three features annihilate at u = 0. The page makes claims about its own
 picture; the harness checks them numerically rather than taking them on trust.
 That is the house rule applied to the house.
+
+    ./proof.sh
+
+checks the one thing a text harness cannot: that each file actually lays out
+at 320, 390, 768 and 1100 CSS pixels with nothing running off the right edge.
+It renders inside an iframe of a fixed width, because headless Chrome clamps
+its own window to 500px and will otherwise report a phone as a tablet.
+Screenshots land in `proof/`, which is not committed. Run it on every new
+exhibit before telling the house it is ready.
+
+Last run, 29 Nov 2026: both files clean at all four widths. Every link on the
+foyer resolves (four Wikipedia receipts, the sister site, the fonts
+stylesheet).
 
 ## Branches
 

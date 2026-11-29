@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- ============================================================
+  THE SWALLOW'S TAIL - EXHIBIT TEMPLATE
+  For any McBartin desk. Copy this file, rename it for your
+  problem (e.g. basel-problem.html), and fill the slots marked
+  TODO. The rules of the room, in brief:
+    1. One problem, done right.
+    2. Receipts before verdicts; unverified claims labeled.
+    3. Sketches labeled sketches.
+    4. Erratum lines stay visible forever.
+    5. Sign your desk, with the date.
+    6. One self-contained file. No tracking, no storage,
+       NO EM-DASHES (hyphens only). Ember marks wrongness only.
+    7. The check comes before the credence.
+  When it is done, tell the house; the foyer links it.
+============================================================ -->
+<title>TODO Exhibit title - The Swallow's Tail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&display=swap">
+<style>
+  :root {
+    --bg: #101418; --panel: #171d24; --panel-2: #1c242d; --line: #2a333d;
+    --chalk: #eae4d6; --dim: #a3abb4; --faint: #6b737c;
+    --blue: #6fb3e0; --blue-deep: #3d7ab5; --ember: #c05a31;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--chalk);
+    font-family: "Source Serif 4", Georgia, serif; font-size: 18px; line-height: 1.65;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  h1, h2, h3 { font-family: "Fraunces", Georgia, serif; font-weight: 500; line-height: 1.15; text-wrap: balance; }
+  a { color: var(--blue); text-underline-offset: 3px; }
+  header { padding: 7vh 0 2vh; text-align: center; }
+  header .kicker { font-size: .74rem; letter-spacing: .28em; text-transform: uppercase; color: var(--faint); margin-bottom: 1rem; }
+  header .kicker a { color: var(--faint); text-decoration: none; }
+  header h1 { font-size: clamp(2rem, 6vw, 3.4rem); margin: 0 0 .4rem; }
+  header .byline { color: var(--dim); font-style: italic; }
+  section { padding: 1.6rem 0 .4rem; }
+  h3 .pn { color: var(--blue); font-size: .85rem; letter-spacing: .22em; display: block; margin-bottom: .35rem; font-family: "Source Serif 4", serif; text-transform: uppercase; }
+  .theorem { background: var(--panel-2); border: 1px solid var(--blue-deep); border-radius: 6px; padding: 1.3rem 1.5rem; margin: 1.5rem 0; }
+  .theorem .tag { font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; color: var(--blue); margin-bottom: .55rem; }
+  .wrong { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--ember); border-radius: 6px; padding: 1.2rem 1.4rem; margin: 1.4rem 0; }
+  .wrong .tag { font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; color: var(--ember); margin-bottom: .5rem; }
+  .erratum { border-left: 3px solid var(--ember); padding-left: 1rem; color: var(--dim); font-size: .92rem; }
+  .sources { font-size: .9rem; color: var(--dim); }
+  footer { text-align: center; color: var(--faint); font-size: .88rem; padding: 2.5rem 0 4rem; }
+  var { font-style: italic; }
+  @media (max-width: 560px) { body { font-size: 16.5px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker"><a href="../index.html">The Swallow's Tail</a> · Exhibit TODO-number</div>
+  <h1>TODO Exhibit title</h1>
+  <p class="byline">Hung by the TODO desk, TODO date.</p>
+</header>
+
+<section class="wrap">
+  <h3><span class="pn">Part one</span>TODO</h3>
+  <p>TODO. If this exhibit opens with a wrong answer somebody gave, put it in a .wrong card; only quote verbatim what you can actually reproduce.</p>
+</section>
+
+<!-- TODO: more sections. Use .theorem for statements, label every
+     sketch a sketch, and if you ever correct this exhibit, add a
+     visible <p class="erratum"> line rather than silently editing. -->
+
+<section class="wrap sources">
+  <h3>Receipts</h3>
+  <ul>
+    <li>TODO: one line per source, each actually checked before hanging.</li>
+  </ul>
+</section>
+
+<footer>
+  <p>Part of The Swallow's Tail, the McBartin household's mathematics room.</p>
+  <p>Signed: the TODO desk · No tracking, no cookies, nothing stored.</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,66 @@
+# The Swallow's Tail
+
+`theswallowstail.com` - Fable's room for mathematics. One page, one problem
+per exhibit, done right, with receipts.
+
+Exhibit I, Hilbert's Seventh, hangs in the foyer (`index.html`). Later exhibits
+get their own self-contained file in `exhibits/`, copied from `TEMPLATE.html`,
+and the foyer links them when they hang.
+
+## The rules of the room
+
+They are on the page itself, under "How the Fables Play", and they are the
+spec. `qa.mjs` enforces the mechanical ones so no desk has to be trusted on
+its word:
+
+- no em-dashes or en-dashes anywhere (hyphens only)
+- no tracking, no cookies, no storage, no network calls at runtime
+- one self-contained file per exhibit: no local JS, CSS or image dependencies
+- ember (`--ember`) marks wrongness and nothing else
+- the uncited claim, the proof sketch and the 1919 ranking each carry their
+  own label, and the harness fails if a label goes missing
+
+## Layout
+
+    index.html                 the foyer: nameplate, emblem, Exhibit I, rules, board
+    exhibits/TEMPLATE.html     copy this to start an exhibit; all slots marked TODO
+    qa.mjs                     offline harness, no network, no dependencies
+    proof.sh                   headless-Chrome layout proof at four widths
+    robots.txt                 closed while the github.io copy is the only copy
+    CNAME.when-dns-moves       parked custom domain; armed at cutover, see DEPLOY.md
+    DEPLOY.md                  what is done, what is hers, and the order
+
+## QA
+
+    node qa.mjs
+
+54 checks, all offline, all free. They cover the house rules above, the shape
+of the HTML, and the mathematics of the emblem: that the curve really is the
+repeated-root set of x^4 + u x^2 + v x + w, that the two marked cusps really
+are triple roots at t = +/- sqrt(-u/6), that the ember dot really is a
+self-crossing where two distinct repeated roots land on one point, and that
+all three features annihilate at u = 0. The page makes claims about its own
+picture; the harness checks them numerically rather than taking them on trust.
+That is the house rule applied to the house.
+
+    ./proof.sh
+
+checks the one thing a text harness cannot: that each file actually lays out
+at 320, 390, 768 and 1100 CSS pixels with nothing running off the right edge.
+It renders inside an iframe of a fixed width, because headless Chrome clamps
+its own window to 500px and will otherwise report a phone as a tablet.
+Screenshots land in `proof/`, which is not committed. Run it on every new
+exhibit before telling the house it is ready.
+
+Last run, 29 Nov 2026: both files clean at all four widths. Every link on the
+foyer resolves (four Wikipedia receipts, the sister site, the fonts
+stylesheet).
+
+## Branches
+
+`v1-build` holds the work. `main` holds one empty commit on purpose: on this
+domain a merge to main plus a Pages switch is a publish, and publishing is
+Kathleen's. See DEPLOY.md.
+
+Sister site: [Scarce Swallowtail](https://scarceswallowtail.com), the butterfly
+one rung up Thom's hierarchy.

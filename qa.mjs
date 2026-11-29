@@ -3,7 +3,7 @@
    Checks the house rules mechanically, and checks the emblem's mathematics
    numerically, so neither one is taken on anybody's word. No network. */
 
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -20,9 +20,14 @@ function ok(name, cond, detail) {
 function note(s) { notes.push(s); }
 
 /* ---------- files ---------- */
-const FILES = ['index.html', 'exhibits/TEMPLATE.html'];
+/* Every exhibit in the room, not a fixed list: a new exhibit is covered the
+   moment it lands in exhibits/, without anyone remembering to add it here. */
+const FILES = ['index.html',
+  ...readdirSync(join(ROOT, 'exhibits')).filter(f => f.endsWith('.html')).sort()
+    .map(f => 'exhibits/' + f)];
 for (const f of FILES) ok('exists: ' + f, existsSync(join(ROOT, f)));
 const src = Object.fromEntries(FILES.map(f => [f, readFileSync(join(ROOT, f), 'utf8')]));
+note('checking ' + FILES.length + ' files: ' + FILES.join(', '));
 
 /* ---------- rule 6: no em-dashes, hyphens only ---------- */
 for (const [f, text] of Object.entries(src)) {
@@ -42,18 +47,25 @@ for (const [f, text] of Object.entries(src)) {
 }
 
 /* ---------- rule 6: one self-contained file ---------- */
-const ALLOWED_ORIGINS = [
-  'https://fonts.googleapis.com', 'https://fonts.gstatic.com',
-  'https://en.wikipedia.org', 'https://scarceswallowtail.com',
-  'http://www.w3.org/2000/svg',
-];
+/* An exhibit may cite anything it likes - receipts are the point, and a new
+   problem brings new sources. What it may not do is LOAD anything: a script,
+   stylesheet, image or frame from somewhere else is a dependency and, for a
+   tracker, a hiding place. So anchors are free and loaded assets are not. */
+const ASSET_ORIGINS = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 for (const [f, text] of Object.entries(src)) {
-  const urls = [...text.matchAll(/https?:\/\/[^"'\s)<]+/g)].map(m => m[0]);
-  const stray = [...new Set(urls.filter(u => !ALLOWED_ORIGINS.some(o => u.startsWith(o))))];
-  ok('no unexpected external origins: ' + f, stray.length === 0, stray.join(', '));
-  const localAssets = [...text.matchAll(/<(?:script|img|link|iframe)\b[^>]*?(?:src|href)="(?!https?:|data:|#)([^"]+)"/g)]
-    .map(m => m[1]).filter(u => !u.endsWith('.html'));
+  const loaded = [...text.matchAll(/<(script|img|link|iframe|embed|object|video|audio|source)\b[^>]*?\b(?:src|href|data)="([^"]+)"/gi)]
+    .filter(m => !/^<link/i.test(m[0]) || /stylesheet|preconnect|preload|prefetch|dns-prefetch/i.test(m[0]))
+    .map(m => m[2])
+    .filter(u => !u.startsWith('data:') && !u.startsWith('#'));
+  const strayRemote = loaded.filter(u => /^https?:/i.test(u) && !ASSET_ORIGINS.some(o => u.startsWith(o)));
+  ok('loads nothing from an unexpected origin: ' + f, strayRemote.length === 0, strayRemote.join(', '));
+  const localAssets = loaded.filter(u => !/^https?:/i.test(u) && !u.endsWith('.html'));
   ok('no local asset dependencies: ' + f, localAssets.length === 0, localAssets.join(', '));
+  /* An exhibit links home; the foyer links out. Either way a link must resolve
+     somewhere a reader can go. */
+  const deadHrefs = [...text.matchAll(/<a\b[^>]*href="([^"]*)"/g)].map(m => m[1])
+    .filter(h => !(h.startsWith('https://') || h.startsWith('#') || /^[\w./-]+\.html$/.test(h)));
+  ok('every link https or local: ' + f, deadHrefs.length === 0, deadHrefs.join(', '));
 }
 
 /* ---------- shape: tags balanced, one body, lang set ---------- */
@@ -67,12 +79,10 @@ for (const [f, text] of Object.entries(src)) {
   ok('viewport declared: ' + f, /name="viewport"/.test(text));
 }
 
-/* ---------- links are absolute-https or local ---------- */
+/* ---------- the foyer links out ---------- */
 {
   const hrefs = [...src['index.html'].matchAll(/<a\b[^>]*href="([^"]*)"/g)].map(m => m[1]);
   ok('index has links', hrefs.length > 0);
-  const bad = hrefs.filter(h => !(h.startsWith('https://') || h.startsWith('#') || /^[\w./-]+\.html$/.test(h)));
-  ok('every link https or local', bad.length === 0, bad.join(', '));
   note(hrefs.length + ' links on the foyer, ' + new Set(hrefs).size + ' distinct');
 }
 
@@ -190,6 +200,15 @@ const near = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(1, Math.abs
       : 'robots.txt is OPEN: this copy is indexable');
   }
   ok('template still a template', /TODO/.test(src['exhibits/TEMPLATE.html']));
+  /* Rule 5: sign your desk. The template ships the slot; a real exhibit must
+     have filled it. TEMPLATE.html is exempt because its byline is the TODO. */
+  for (const [f, text] of Object.entries(src)) {
+    if (f === 'index.html' || f === 'exhibits/TEMPLATE.html') continue;
+    const byline = text.match(/class="byline"[^>]*>([\s\S]*?)<\/p>/);
+    ok('rule 5 signed and dated: ' + f,
+       !!byline && !/TODO/.test(byline[1]) && byline[1].trim().length > 0,
+       byline ? 'byline still says TODO' : 'no byline found');
+  }
 }
 
 /* ---------- report ---------- */

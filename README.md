@@ -15,7 +15,11 @@ its word:
 
 - no em-dashes or en-dashes anywhere (hyphens only)
 - no tracking, no cookies, no storage, no network calls at runtime
-- one self-contained file per exhibit: no local JS, CSS or image dependencies
+- one self-contained file per exhibit: an exhibit may CITE anything, and must
+  LOAD nothing except the two Google Fonts stylesheets. No local JS, CSS or
+  images, no third-party script, frame or image
+- rule 5: every exhibit but the template has a filled-in byline, signed and
+  dated
 - ember (`--ember`) marks wrongness and nothing else
 - the uncited claim, the proof sketch and the 1919 ranking each carry their
   own label, and the harness fails if a label goes missing
@@ -34,8 +38,9 @@ its word:
 
     node qa.mjs
 
-54 checks, all offline, all free. They cover the house rules above, the shape
-of the HTML, and the mathematics of the emblem: that the curve really is the
+56 checks, all offline, all free. **Every exhibit in `exhibits/` is picked up
+automatically**, so a new one is covered the moment it lands. They cover the
+house rules above, the shape of the HTML, and the mathematics of the emblem: that the curve really is the
 repeated-root set of x^4 + u x^2 + v x + w, that the two marked cusps really
 are triple roots at t = +/- sqrt(-u/6), that the ember dot really is a
 self-crossing where two distinct repeated roots land on one point, and that
@@ -51,6 +56,10 @@ It renders inside an iframe of a fixed width, because headless Chrome clamps
 its own window to 500px and will otherwise report a phone as a tablet.
 Screenshots land in `proof/`, which is not committed. Run it on every new
 exhibit before telling the house it is ready.
+
+The harness is itself tested: drop a deliberately bad exhibit in `exhibits/`
+and all six per-file rules fire and the run exits 1. A check that has never
+failed is not known to work.
 
 Last run, 29 Nov 2026: both files clean at all four widths. Every link on the
 foyer resolves (four Wikipedia receipts, the sister site, the fonts

@@ -20,11 +20,26 @@ function ok(name, cond, detail) {
 function note(s) { notes.push(s); }
 
 /* ---------- files ---------- */
-/* Every exhibit in the room, not a fixed list: a new exhibit is covered the
-   moment it lands in exhibits/, without anyone remembering to add it here. */
-const FILES = ['index.html',
-  ...readdirSync(join(ROOT, 'exhibits')).filter(f => f.endsWith('.html')).sort()
-    .map(f => 'exhibits/' + f)];
+/* Every exhibit in the room, not a fixed list, and at any depth: under the
+   many-hands rule a problem with more than one telling gets its own folder,
+   one tab per desk, so exhibits no longer sit flat in exhibits/. */
+function walk(dir, prefix = '') {
+  const out = [];
+  for (const e of readdirSync(join(ROOT, dir), { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : 1)) {
+    const rel = prefix + e.name;
+    if (e.isDirectory()) out.push(...walk(join(dir, e.name), rel + '/'));
+    else if (e.name.endsWith('.html')) out.push('exhibits/' + rel);
+  }
+  return out;
+}
+const FILES = ['index.html', ...walk('exhibits')];
+
+/* What each file is decides which rules it answers to. A problem page is the
+   tab strip at a folder's index: it is signage, not a telling, so it is not
+   asked to sign a desk. */
+const isTemplate = f => f === 'exhibits/TEMPLATE.html';
+const isProblemPage = f => /^exhibits\/[^/]+\/index\.html$/.test(f);
+const isExhibit = f => f !== 'index.html' && !isTemplate(f) && !isProblemPage(f);
 for (const f of FILES) ok('exists: ' + f, existsSync(join(ROOT, f)));
 const src = Object.fromEntries(FILES.map(f => [f, readFileSync(join(ROOT, f), 'utf8')]));
 note('checking ' + FILES.length + ' files: ' + FILES.join(', '));
@@ -61,11 +76,29 @@ for (const [f, text] of Object.entries(src)) {
   ok('loads nothing from an unexpected origin: ' + f, strayRemote.length === 0, strayRemote.join(', '));
   const localAssets = loaded.filter(u => !/^https?:/i.test(u) && !u.endsWith('.html'));
   ok('no local asset dependencies: ' + f, localAssets.length === 0, localAssets.join(', '));
-  /* An exhibit links home; the foyer links out. Either way a link must resolve
-     somewhere a reader can go. */
-  const deadHrefs = [...text.matchAll(/<a\b[^>]*href="([^"]*)"/g)].map(m => m[1])
-    .filter(h => !(h.startsWith('https://') || h.startsWith('#') || /^[\w./-]+\.html$/.test(h)));
-  ok('every link https or local: ' + f, deadHrefs.length === 0, deadHrefs.join(', '));
+  /* A link must resolve somewhere a reader can actually go. Rather than
+     pattern-match the string, follow it: a relative link has to land on a
+     file that exists (a directory means its index.html), and a fragment has
+     to name an id that exists in the page it points at. This is what makes a
+     broken tab fail here instead of in front of a reader. */
+  const bad = [];
+  for (const h of [...text.matchAll(/<a\b[^>]*href="([^"]*)"/g)].map(m => m[1])) {
+    if (/^https:\/\//.test(h)) continue;
+    if (/^(mailto:|http:\/\/)/.test(h)) { bad.push(h + ' (not https)'); continue; }
+    const [path, frag] = h.split('#');
+    let targetFile = f, targetText = text;
+    if (path) {
+      let rel = join(dirname(f), path);
+      if (rel.endsWith('/') || !/\.\w+$/.test(rel)) rel = join(rel, 'index.html');
+      if (!existsSync(join(ROOT, rel))) { bad.push(h + ' (no such file)'); continue; }
+      targetFile = rel;
+      targetText = src[rel] ?? readFileSync(join(ROOT, rel), 'utf8');
+    }
+    if (frag && !new RegExp('id="' + frag.replace(/[^\w-]/g, '') + '"').test(targetText)) {
+      bad.push(h + ' (no id="' + frag + '" in ' + targetFile + ')');
+    }
+  }
+  ok('every link resolves: ' + f, bad.length === 0, bad.join(', '));
 }
 
 /* ---------- shape: tags balanced, one body, lang set ---------- */
@@ -96,7 +129,16 @@ for (const [f, text] of Object.entries(src)) {
   const receipts = (t.match(/class="part wrap sources"[\s\S]*?<\/section>/)?.[0].match(/<li>/g) || []).length;
   ok('receipts listed', receipts >= 4, receipts + ' found');
   ok('board present', /class="scoreboard board"/.test(t));
-  ok('Exhibit I marked hung on the board', /class="hung">Hung/.test(t));
+  /* The board must show Exhibit I hung and, under the many-hands rule, point
+     at the problem page rather than at nothing. The wording of the cell is the
+     house's to change; that it is marked hung and reachable is not. */
+  const hungCells = [...t.matchAll(/class="hung"[^>]*>([^<]*)</g)].map(m => m[1]);
+  ok('Exhibit I marked hung on the board',
+     hungCells.some(c => /hung/i.test(c)), hungCells.join(' | '));
+  const hilbertRow = t.match(/<tr>(?:(?!<\/tr>)[\s\S])*?Hilbert's seventh[\s\S]*?<\/tr>/);
+  ok('the hung row points somewhere',
+     !!hilbertRow && /<a\b[^>]*href="[^"]+"/.test(hilbertRow[0]),
+     'the Hilbert row links nowhere');
   ok('the one uncited claim is labeled', /without quotation marks/.test(t) && /not reproduced/.test(t));
   ok('the proof sketch is labeled a sketch', /this is a sketch, honestly labeled/.test(t));
   ok('the 1919 ranking is labeled tradition', /tradition, not transcript/.test(t));
@@ -218,18 +260,44 @@ const near = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(1, Math.abs
   ok('template still a template', /TODO/.test(src['exhibits/TEMPLATE.html']));
   /* Rule 5: sign your desk. The template ships the slot; a real exhibit must
      have filled it. TEMPLATE.html is exempt because its byline is the TODO. */
-  ok('rule 5 the foyer exhibit is signed and dated',
-     /class="byline"[^>]*>[^<]*desk[^<]*<\/p>/.test(src['index.html']),
-     'no signed byline under the exhibit head');
-  ok('rule 4 the erratum stays on the wall',
+  /* Rule 5 asks for a desk and a date, not for a particular class name. The
+     template says "Hung by the TODO desk, TODO date"; Duet signs "Built by
+     Duet, November 30, 2026". Both satisfy the rule, so the check reads the
+     words rather than the markup around them. */
+  const MONTH = '(?:January|February|March|April|May|June|July|August|September|October|November|December)';
+  const SIGNED = new RegExp('(?:Hung|Built|Signed)[^<]{0,80}' + MONTH + '\\s+\\d{1,2},\\s+\\d{4}');
+  const signature = text => {
+    const m = text.match(SIGNED);
+    return m && !/TODO/.test(m[0]) ? m[0].trim() : null;
+  };
+  {
+    const sig = signature(src['index.html']);
+    ok('rule 5 the foyer exhibit is signed and dated', !!sig, 'no desk and date found');
+    if (sig) note('foyer signed: ' + sig);
+  }
+  ok('rule 4 the errata stay on the wall',
      /class="erratum"/.test(src['index.html']),
-     'the erratum line is gone');
+     'the erratum lines are gone');
   for (const [f, text] of Object.entries(src)) {
-    if (f === 'index.html' || f === 'exhibits/TEMPLATE.html') continue;
-    const byline = text.match(/class="byline"[^>]*>([\s\S]*?)<\/p>/);
-    ok('rule 5 signed and dated: ' + f,
-       !!byline && !/TODO/.test(byline[1]) && byline[1].trim().length > 0,
-       byline ? 'byline still says TODO' : 'no byline found');
+    if (!isExhibit(f)) continue;
+    const sig = signature(text);
+    ok('rule 5 signed and dated: ' + f, !!sig, 'no desk and date found');
+    if (sig) note(f + ' signed: ' + sig);
+  }
+  /* A problem page is a tab strip. It has to get the reader back to the foyer
+     and into at least one telling, or the tabs are unreachable. */
+  for (const [f, text] of Object.entries(src)) {
+    if (!isProblemPage(f)) continue;
+    const hrefs = [...text.matchAll(/<a\b[^>]*href="([^"]*)"/g)].map(m => m[1]);
+    const dir = f.replace(/\/index\.html$/, '');
+    const tabs = hrefs.filter(h => /^[\w.-]+\.html(#.*)?$/.test(h) && !h.startsWith('index.html'));
+    ok('problem page links home: ' + f, hrefs.some(h => h.includes('../../index.html')), 'no link back to the foyer');
+    ok('problem page links its tabs: ' + f, tabs.length > 0, 'no sibling telling linked');
+    for (const t of tabs) {
+      const target = join(ROOT, dir, t.split('#')[0]);
+      ok('tab resolves: ' + dir + '/' + t, existsSync(target), 'missing file');
+    }
+    note(f + ' links ' + tabs.length + ' telling(s): ' + tabs.join(', '));
   }
 }
 

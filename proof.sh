@@ -19,10 +19,12 @@ OUT="$ROOT/proof"
 mkdir -p "$OUT"
 WIDTHS="320 390 768 1100"
 if [ $# -gt 0 ]; then TARGETS="$*"; else
+  # Every page at any depth: problem folders hold a tab strip and one file
+  # per desk, so a flat glob would miss the tellings.
   TARGETS="index.html"
-  for f in "$ROOT"/exhibits/*.html; do
-    [ -e "$f" ] && TARGETS="$TARGETS exhibits/$(basename "$f")"
-  done
+  while IFS= read -r f; do
+    TARGETS="$TARGETS ${f#$ROOT/}"
+  done < <(find "$ROOT/exhibits" -name '*.html' -type f | sort)
 fi
 
 fail=0

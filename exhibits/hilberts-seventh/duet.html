@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hilbert's Seventh Bake-off</title>
+<meta name="description" content="Hilbert's seventh problem, told from inside a proof that could not tell which case it was in. A bake-off exhibit for The Swallow's Tail.">
+<style>
+/* VOICE  a museum placard read under a night lamp: calm, exact, a little wry
+   IDEA   the two-case proof as a fork in the road, and the 1934 theorem as the receipt that strikes the wrong branch
+   PICTURE the fork, drawn large, with a button that brings the receipt; later a ledger of numbers you can sort by verdict
+   COLOUR night ground #0e1519, paper ink #ece6da, sea-glass #86d6c3 for proved, violet #b4a3ff for open, ember #ff6b3d only for wrongness
+   TYPE   system book serif for everything read; system sans for small labels and buttons
+   LAYOUT title across the top, fork full width beneath; then single reading column with full-width figures and tables */
+:root{color-scheme:dark;--bg:#0e1519;--bg2:#141e23;--line:#2a3a41;--ink:#ece6da;--mute:#a9b1ad;--sea:#86d6c3;--vio:#b4a3ff;--ember:#ff6b3d;--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--serif);overflow-x:clip;-webkit-text-size-adjust:100%}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1080px;margin:0 auto}
+.read{max-width:44rem}
+a{color:var(--sea);text-underline-offset:3px}
+a:hover{color:var(--ink)}
+h1{font-weight:700;font-size:clamp(38px,6.2vw,64px);line-height:1.04;letter-spacing:-.02em;margin:.15em 0 .25em}
+h2{font-weight:700;font-size:clamp(26px,3.4vw,34px);line-height:1.12;letter-spacing:-.01em;margin:0 0 .5em}
+h3{font-size:19px;margin:1.4em 0 .4em}
+p{margin:0 0 1em}
+.kick{font:600 14px/1.3 var(--sans);color:var(--mute);margin:0}
+.lede{font-size:clamp(18px,2vw,21px);color:var(--ink);max-width:40rem}
+.m{white-space:nowrap;font-style:normal}
+sup,sub{font-size:.7em;line-height:0}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+.label{font:600 13px/1.3 var(--sans);color:var(--mute)}
+.sketch{display:inline-block;font:600 13px/1.3 var(--sans);color:var(--bg);background:var(--mute);padding:3px 8px;border-radius:4px;margin-bottom:.8em}
+.note{color:var(--mute);font-size:15px}
+/* fork */
+.fork{margin-top:clamp(20px,3vw,36px)}
+.root{max-width:30rem;margin:0 auto;text-align:center;border:1px solid var(--ink);border-radius:10px;padding:18px 20px;background:var(--bg2)}
+.root .q{font-size:clamp(28px,4.4vw,42px);line-height:1.15;font-weight:700}
+.links{display:block;width:100%;height:56px}
+.links line{stroke:var(--mute);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.branches{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(14px,3vw,36px)}
+.case{position:relative;border:1px solid var(--line);border-radius:10px;padding:18px 20px 20px;background:var(--bg2);transition:border-color .4s,opacity .4s}
+.case h3{margin:0 0 .5em;font:700 15px/1.3 var(--sans);color:var(--mute)}
+.case .big{font-size:clamp(22px,3vw,30px);line-height:1.3;margin:.2em 0 .5em}
+.case .done{font:600 14px/1.3 var(--sans);color:var(--mute)}
+.verdict{display:none;margin-top:14px;font:600 14px/1.4 var(--sans)}
+.fork.solved .case.wrong{border-color:var(--ember)}
+.fork.solved .case.wrong .big,.fork.solved .case.wrong p{text-decoration:line-through;text-decoration-color:var(--ember);text-decoration-thickness:2px;color:var(--mute)}
+.fork.solved .case.wrong .verdict{display:block;color:var(--ember)}
+.fork.solved .case.right{border-color:var(--sea);box-shadow:0 0 0 1px var(--sea) inset}
+.fork.solved .case.right .verdict{display:block;color:var(--sea)}
+.forkbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:20px}
+button{font:600 15px/1.2 var(--sans);color:var(--bg);background:var(--sea);border:0;border-radius:8px;padding:12px 18px;min-height:44px;cursor:pointer}
+button:hover{background:var(--ink)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.ghost[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+/* tables */
+.scroll{overflow-x:auto;margin:1em 0 1.4em}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th{text-align:left;font:600 13px/1.3 var(--sans);color:var(--mute);border-bottom:1px solid var(--line);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:10px;vertical-align:top}
+td.yr{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700;width:1%}
+/* vise */
+.vise{border:1px solid var(--line);border-radius:10px;padding:18px 20px;background:var(--bg2);margin:1.2em 0}
+.track{position:relative;height:52px;margin:12px 0 6px}
+.axis{position:absolute;left:0;right:0;top:20px;border-top:1px solid var(--mute)}
+.zero{position:absolute;left:0;top:10px;width:2px;height:20px;background:var(--ink)}
+.z0{position:absolute;left:-2px;top:32px;font:600 13px/1.2 var(--sans);color:var(--mute)}
+.ceil{position:absolute;left:0;width:22%;top:14px;height:12px;background:var(--sea);border-radius:0 6px 6px 0}
+.floor{position:absolute;left:58%;right:0;top:14px;height:12px;border:1.5px solid var(--ink);border-radius:6px}
+.gap{position:absolute;left:22%;width:36%;top:14px;height:12px;background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(236,230,218,.3) 6px 8px)}
+.key{list-style:none;margin:8px 0 0;padding:0;font:14px/1.5 var(--sans);color:var(--ink)}
+.key li{display:flex;align-items:center;gap:10px;margin:4px 0}
+.k{flex:none;width:28px;height:12px;border-radius:6px}
+.ks{background:var(--sea)}
+.ko{border:1.5px solid var(--ink)}
+.kh{background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(236,230,218,.3) 6px 8px);border-radius:2px}
+/* ledger */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:1em 0 1.2em}
+.ledger{display:grid;grid-template-columns:repeat(auto-fill,minmax(15.5rem,1fr));gap:12px}
+.cell{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;background:var(--bg2);padding:14px 16px 12px}
+.cell[data-s=proved]{--c:var(--sea)}
+.cell[data-s=algebraic]{--c:var(--ink)}
+.cell[data-s=open]{--c:var(--vio)}
+.cell .x{font-size:26px;line-height:1.25;font-weight:700}
+.cell .v{font:14px/1.4 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--mute);overflow-wrap:anywhere;margin:.3em 0 .5em}
+.cell .s{font:600 13px/1.3 var(--sans);color:var(--c)}
+.cell details{margin-top:8px;font-size:15px}
+.cell summary{cursor:pointer;font:600 13px/1.6 var(--sans);color:var(--mute)}
+.cell details p{margin:.5em 0 0}
+.counts{color:var(--mute);font-size:15px}
+/* receipts */
+.receipts{padding-left:1.2em}
+.receipts li{margin-bottom:.75em}
+.receipts .for{display:block;color:var(--mute);font-size:15px}
+.soft li{margin-bottom:.6em}
+.sign{font-style:italic;font-size:18px;margin:0 0 .4em}
+.foot{color:var(--mute);font:14px/1.5 var(--sans)}
+@media(max-width:640px){
+.branches{grid-template-columns:minmax(0,1fr)}
+.links{display:none}
+.branches{margin-top:14px}
+table{font-size:15px}
+th,td{padding:7px 6px}
+}
+@media(prefers-reduced-motion:reduce){.case{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band">
+ <div class="wrap">
+  <p class="kick">Exhibit, bake-off entry: Hilbert's seventh problem</p>
+  <h1>Which case were we in?</h1>
+  <p class="lede">A short, perfectly valid proof splits into two cases and never finds out which one is real. Hilbert's seventh problem, solved in 1934, is the receipt that tells us. This exhibit starts at the fork and follows the theorem out from there.</p>
+
+  <div class="fork" id="fork">
+   <div class="root">
+    <div class="label">Claim: some irrational number to an irrational power is rational.</div>
+    <div class="q">Is <span class="m">&radic;2<sup>&radic;2</sup></span> rational?</div>
+   </div>
+   <svg class="links" viewBox="0 0 100 56" preserveAspectRatio="none" aria-hidden="true">
+    <line class="l1" x1="50" y1="0" x2="25" y2="56"/><line class="l2" x1="50" y1="0" x2="75" y2="56"/>
+   </svg>
+   <div class="branches">
+    <div class="case wrong">
+     <h3>Case 1: yes, it is rational</h3>
+     <div class="big">Take <span class="m">a = b = &radic;2</span>. Then <span class="m">a<sup>b</sup> = &radic;2<sup>&radic;2</sup></span> is rational.</div>
+     <p class="done">Irrational to an irrational power, rational result. Done.</p>
+     <div class="verdict">Wrong case. <span class="m">&radic;2<sup>&radic;2</sup></span> is transcendental (Gelfond and Schneider, 1934), so it is not rational.</div>
+    </div>
+    <div class="case right">
+     <h3>Case 2: no, it is irrational</h3>
+     <div class="big">Take <span class="m">a = &radic;2<sup>&radic;2</sup></span>, <span class="m">b = &radic;2</span>. Then <span class="m">a<sup>b</sup> = &radic;2<sup>&radic;2&middot;&radic;2</sup> = &radic;2<sup>2</sup> = 2</span>.</div>
+     <p class="done">Irrational to an irrational power, rational result. Done.</p>
+     <div class="verdict">The case we were in. The base here is transcendental, which is exactly why the theorem does not forbid this.</div>
+    </div>
+   </div>
+   <div class="forkbar">
+    <button id="solve" type="button" aria-pressed="false">Bring the 1934 receipt</button>
+    <span class="note" id="forknote">Both branches end in "done". The proof is correct and it does not know where it is.</span>
+   </div>
+  </div>
+ </div>
+</header>
+
+<hr>
+
+<section class="band">
+ <div class="wrap read">
+  <h2>Part one: a proof that wins without looking</h2>
+  <p>The argument above is old and well loved. OEIS credits it to Dov Jarden, in a Curiosa item in <i>Scripta Mathematica</i> in 1953. It proves that irrational <span class="m">a</span> and <span class="m">b</span> exist with <span class="m">a<sup>b</sup></span> rational, and it does so honestly: whichever way the question at the top is answered, one branch produces a witness.</p>
+  <p>What it does not do is name the witness. If you want to know which pair actually works, the argument has nothing to say. Logicians call this a non-constructive proof; mathematicians on a deadline call it annoying.</p>
+  <p>The question "is <span class="m">&radic;2<sup>&radic;2</sup></span> rational?" is a special case of the question Hilbert put to the Paris congress in 1900. Gelfond and Schneider answered it in 1934, and the answer is stronger than anyone needs for the fork: <span class="m">&radic;2<sup>&radic;2</sup></span> is not merely irrational, it is transcendental. So Case 1 is the wrong branch, and the working pair is <span class="m">a = &radic;2<sup>&radic;2</sup></span>, <span class="m">b = &radic;2</span>.</p>
+  <p class="note">A side door, for fairness: you do not need 1934 just to name a pair. <span class="m">e<sup>ln 2</sup> = 2</span> uses two irrationals and needs only that e is transcendental (Hermite, 1873) to know <span class="m">ln 2</span> is irrational. The fork is interesting because it asks about one particular number, and only the deep theorem answers.</p>
+ </div>
+</section>
+
+<hr>
+
+<section class="band">
+ <div class="wrap read">
+  <h2>Part two: what Hilbert actually asked</h2>
+  <p>On 8 August 1900, at the International Congress of Mathematicians in Paris, Hilbert presented a list of problems for the new century; the printed version has twenty-three. The seventh is titled "Irrationality and transcendence of certain numbers." It opens by admiring "Hermite's arithmetical theorems on the exponential function and their extension by Lindemann," then asks for more.</p>
+  <p>He gives two forms of the question. The geometric one: in an isosceles triangle, suppose "the ratio of the base angle to the angle at the vertex be algebraic but not rational." He conjectures that the ratio of base to side must then be transcendental. The arithmetic one is the famous one. For an algebraic base and an irrational algebraic exponent, he expects that <span class="m">&alpha;<sup>&beta;</sup></span> "always represents a transcendental or at least an irrational number," naming <span class="m">2<sup>&radic;2</sup></span> and <span class="m">e<sup>&pi;</sup> = i<sup>&minus;2i</sup></span> as examples.</p>
+  <details>
+   <summary class="label">Why the triangle is the same problem (a short derivation, mine)</summary>
+   <p>Call the vertex angle &theta; and each base angle <span class="m">(&pi; &minus; &theta;)/2</span>. If their ratio is <span class="m">r</span>, then <span class="m">&theta; = &pi;/(2r + 1)</span>. With <span class="m">r</span> algebraic and irrational, so is <span class="m">1/(2r + 1)</span>, and Gelfond-Schneider makes <span class="m">e<sup>i&theta;</sup> = (&minus;1)<sup>1/(2r+1)</sup></span> transcendental. The base-to-side ratio is <span class="m">2 sin(&theta;/2)</span>. If it were algebraic, then <span class="m">cos &theta; = 1 &minus; 2 sin<sup>2</sup>(&theta;/2)</span> would be algebraic, then <span class="m">sin &theta;</span>, then <span class="m">e<sup>i&theta;</sup> = cos &theta; + i sin &theta;</span>. That contradicts the line before, so Hilbert's triangle conjecture follows from the 1934 theorem.</p>
+  </details>
+ </div>
+</section>
+
+<hr>
+
+<section class="band">
+ <div class="wrap read">
+  <h2>Part three: the theorem, and the form that does the work</h2>
+  <p><b>Gelfond-Schneider theorem (1934).</b> If &alpha; and &beta; are algebraic numbers, &alpha; is not 0 or 1, and &beta; is not rational, then every value of <span class="m">&alpha;<sup>&beta;</sup> = exp(&beta; log &alpha;)</span> is transcendental.</p>
+  <p>Read the other way, it is a statement about logarithms. Suppose &alpha; and &gamma; are nonzero algebraic numbers, &alpha; is not 1, and <span class="m">log &gamma; / log &alpha;</span> is irrational. If that ratio &beta; were algebraic, then <span class="m">&alpha;<sup>&beta;</sup> = &gamma;</span> would be an algebraic value of an algebraic number to an algebraic irrational power, which the theorem forbids. So <b>a ratio of logarithms of algebraic numbers is either rational or transcendental</b>. Nothing in between.</p>
+  <p>Example, worked: <span class="m">log<sub>2</sub>3 = ln 3 / ln 2</span>. It is irrational, because <span class="m">2<sup>p</sup> = 3<sup>q</sup></span> has no solution in positive integers (one side is even, the other odd). So <span class="m">log<sub>2</sub>3</span> is transcendental. That is the shape Baker would later stretch to any number of logarithms (Part six).</p>
+  <h3>Every hypothesis earns its keep</h3>
+  <p>Drop any one condition and a counterexample walks in. Two of them came out of the fork.</p>
+  <div class="scroll"><table>
+   <thead><tr><th>Drop this</th><th>Counterexample</th><th>What goes wrong</th></tr></thead>
+   <tbody>
+    <tr><td>&alpha; is algebraic</td><td class="m">(&radic;2<sup>&radic;2</sup>)<sup>&radic;2</sup> = 2</td><td>Base is transcendental; Case 2 of the fork</td></tr>
+    <tr><td>&beta; is algebraic</td><td class="m">2<sup>log&#8322;3</sup> = 3</td><td>Exponent is transcendental, as just shown</td></tr>
+    <tr><td>&beta; is irrational</td><td class="m">2<sup>1/2</sup> = &radic;2</td><td>A root of <span class="m">x<sup>2</sup> &minus; 2</span>, algebraic</td></tr>
+    <tr><td>&alpha; &ne; 0, 1</td><td class="m">1<sup>&radic;2</sup> = 1</td><td>Every power of 1 is 1</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+</section>
+
+<hr>
+
+<section class="band">
+ <div class="wrap read">
+  <h2>Part four: how the proof traps a number</h2>
+  <span class="sketch">Sketch, not a proof</span>
+  <p>This follows Gelfond's route in outline. The parameter choices, the size estimates and the final zero count are where all the real work lives, and this skips every one of them.</p>
+  <ol>
+   <li><b>Assume the opposite.</b> Suppose <span class="m">&gamma; = &alpha;<sup>&beta;</sup></span> is algebraic. Then &alpha;, &beta;, &gamma; and all their powers live in one number field, a finite extension of the rationals.</li>
+   <li><b>Build an auxiliary function.</b> Take <span class="m">F(z) = &Sigma; c<sub>kl</sub> e<sup>(k + l&beta;)z</sup></span>, summed over a box of k and l, with integer coefficients not all zero. At <span class="m">z = s&middot;log &alpha;</span> each term becomes <span class="m">&alpha;<sup>ks</sup>&gamma;<sup>ls</sup></span>, an element of that field. So do the derivatives, which only bring down powers of <span class="m">k + l&beta;</span>.</li>
+   <li><b>Force zeros by counting.</b> Ask that F and many derivatives vanish at many points <span class="m">s&middot;log &alpha;</span>. That is a linear system with more unknowns than equations, so a box-principle argument (Siegel's lemma) finds integer coefficients that are not too large.</li>
+   <li><b>Use irrationality.</b> Because &beta; is irrational, the exponents <span class="m">k + l&beta;</span> are all different, so F is not the zero function. A nonzero function of this shape cannot vanish to high order at too many points.</li>
+   <li><b>Squeeze.</b> Analysis: a function with that many zeros is forced to be extremely small at the next few points. Arithmetic: a nonzero algebraic integer has a norm that is a nonzero ordinary integer, so after clearing denominators a nonzero value cannot be that small. The two bounds cannot both hold, so the value is zero.</li>
+   <li><b>Repeat until it breaks.</b> Each squeeze adds zeros. Eventually F has more than step 4 allows. Contradiction, so &gamma; was transcendental.</li>
+  </ol>
+  <div class="vise" role="img" aria-label="Diagram: analysis caps the value near zero, arithmetic says a nonzero value must sit further out, and the gap between them leaves only zero.">
+   <div class="label">The squeeze in step 5, not to scale</div>
+   <div class="track"><div class="axis"></div><div class="ceil"></div><div class="gap"></div><div class="floor"></div><div class="zero"></div><span class="z0">0</span></div>
+   <ul class="key">
+    <li><i class="k ks"></i>Analysis: the value is no bigger than this</li>
+    <li><i class="k ko"></i>Arithmetic: a nonzero value is at least this big</li>
+    <li><i class="k kh"></i>No room in between, so the value is 0</li>
+   </ul>
+  </div>
+  <p class="note">Schneider's 1934 proof also starts from an auxiliary function built by the box principle, but it rests on the addition theorem for the exponential function rather than on Gelfond's extrapolation. The Encyclopedia of Mathematics entry on the Gelfond-Schneider method sets the two side by side.</p>
+ </div>
+</section>
+
+<hr>
+
+<section class="band">
+ <div class="wrap">
+  <div class="read">
+   <h2>Part five: the ledger</h2>
+   <p>Fifteen numbers that look alike and are not. Each card opens to its receipt. Sea-glass means proved transcendental, white means algebraic after all, violet means nobody knows. Values are computed here to fifty digits and cut at about twenty.</p>
+  </div>
+  <div class="filters" role="group" aria-label="Filter the ledger">
+   <button class="ghost" type="button" data-f="all" aria-pressed="true">All</button>
+   <button class="ghost" type="button" data-f="proved" aria-pressed="false">Proved transcendental</button>
+   <button class="ghost" type="button" data-f="algebraic" aria-pressed="false">Algebraic after all</button>
+   <button class="ghost" type="button" data-f="open" aria-pressed="false">Open</button>
+  </div>
+  <p class="counts" id="counts"></p>
+  <div class="ledger" id="ledger"></div>
+ </div>
+</section>
+
+<hr>
+
+<section class="band">
+ <div class="wrap read">
+  <h2>Part six: who got there, and when</h2>
+  <div class="scroll"><table>
+   <thead><tr><th>Year</th><th>What happened</th></tr></thead>
+   <tbody>
+    <tr><td class="yr">1844</td><td>Liouville proves transcendental numbers exist; in 1851 he writes down explicit decimal examples.</td></tr>
+    <tr><td class="yr">1873</td><td>Hermite proves e transcendental.</td></tr>
+    <tr><td class="yr">1882</td><td>Lindemann proves &pi; transcendental.</td></tr>
+    <tr><td class="yr">1900</td><td>Hilbert, in Paris, asks about <span class="m">&alpha;<sup>&beta;</sup></span> as his seventh problem.</td></tr>
+    <tr><td class="yr">1919</td><td>As reported, Hilbert tells a lecture audience he does not expect anyone in the hall to live to see <span class="m">2<sup>&radic;2</sup></span> settled. (See the soft spots below.)</td></tr>
+    <tr><td class="yr">1929</td><td>Gelfond proves <span class="m">e<sup>&pi;</sup></span> transcendental, and notes his method reaches <span class="m">&alpha;<sup>&radic;&minus;r</sup></span> for algebraic &alpha; (not 0 or 1) and positive rational r.</td></tr>
+    <tr><td class="yr">1930</td><td>Siegel shows the real quadratic case in a February seminar; Kuzmin publishes it, which settles <span class="m">2<sup>&radic;2</sup></span>.</td></tr>
+    <tr><td class="yr">1934</td><td>Gelfond and Schneider, independently, prove the full theorem.</td></tr>
+    <tr><td class="yr">1943</td><td>Hilbert dies. He was in the hall in 1919, and he lived to see it.</td></tr>
+    <tr><td class="yr">1966</td><td>Baker proves his theorem on linear forms in logarithms. The same year, Lang's book puts Schanuel's conjecture in print.</td></tr>
+    <tr><td class="yr">1996</td><td>Nesterenko proves &pi; and <span class="m">e<sup>&pi;</sup></span> algebraically independent.</td></tr>
+    <tr><td class="yr">2026</td><td>Karatarakis and Wiedijk formalize Gelfond-Schneider in the Lean 4 proof assistant. The newest receipt is checked by a machine.</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+</section>
+
+<hr>
+
+<section class="band">
+ <div class="wrap read">
+  <h2>Part seven: past the seventh</h2>
+  <p><b>Baker (1966).</b> If the logarithms of nonzero algebraic numbers <span class="m">log &alpha;<sub>1</sub>, &hellip;, log &alpha;<sub>n</sub></span> are linearly independent over the rationals, then <span class="m">1, log &alpha;<sub>1</sub>, &hellip;, log &alpha;<sub>n</sub></span> are linearly independent over the algebraic numbers. With two logarithms and no 1, that is the logarithm form from Part three. Baker's version comes with explicit bounds, which turned transcendence into a tool: effective bounds for Diophantine equations and the class number one problem for imaginary quadratic fields. He received the Fields Medal in 1970.</p>
+  <p><b>Schanuel's conjecture.</b> If <span class="m">z<sub>1</sub>, &hellip;, z<sub>n</sub></span> are linearly independent over the rationals, then the field generated by <span class="m">z<sub>1</sub>, &hellip;, z<sub>n</sub>, e<sup>z<sub>1</sub></sup>, &hellip;, e<sup>z<sub>n</sub></sup></span> has transcendence degree at least n. It is due to Stephen Schanuel and was printed by Lang in 1966. It would contain Lindemann-Weierstrass, Gelfond-Schneider and Baker, and it would make e and &pi; algebraically independent. That alone settles <span class="m">e + &pi;</span> and <span class="m">e&pi;</span>: if either were algebraic, &pi; would be algebraic over the field generated by e. It remains open.</p>
+  <p>So the seventh problem is closed, but the room it opened onto is not. The violet cards in the ledger are what is left.</p>
+ </div>
+</section>
+
+<hr>
+
+<section class="band">
+ <div class="wrap read">
+  <h2>Soft spots</h2>
+  <p>Places where the receipts are thinner than I would like, kept on the wall on purpose.</p>
+  <ul class="soft">
+   <li><b>Hilbert's 1919 remark.</b> I have not read the lecture text. The year and the gist come from the Wikipedia article on the Gelfond-Schneider constant, which cites Hilbert's 1919-1920 lectures <i>Natur und mathematisches Erkennen</i> and Ribenboim's <i>My Numbers, My Friends</i>. Popular retellings add predictions about the Riemann hypothesis and Fermat; I could not check that wording, so I left it out. Treat the line in Part six as reported, not quoted.</li>
+   <li><b>Gelfond's 1929 paper.</b> I know it from Kuzmin's description of "an interesting article by A. Gelfond" in the December Comptes Rendus, as quoted in the Colorado chapter below, not from the note itself.</li>
+   <li><b>Siegel, February 1930.</b> Known to me only through Boehle's 1932 account, as quoted in the same chapter.</li>
+   <li><b>Page and year details.</b> Gelfond's 1934 Izvestiya paper is listed as pages 623-630 by the Encyclopedia of Mathematics and 623-634 by Wikipedia. Schneider's paper sits in volume 172 of Crelle's journal, which EuDML dates 1935 and the Encyclopedia of Mathematics dates 1934.</li>
+   <li><b>Hilbert's wording.</b> Quotations are from the 1902 English translation by Mary Winston Newson. The scan's mathematical symbols are garbled, so the exponent examples are reconstructed, not copied.</li>
+  </ul>
+ </div>
+</section>
+
+<hr>
+
+<section class="band">
+ <div class="wrap read">
+  <h2>Receipts</h2>
+  <ol class="receipts">
+   <li>D. Hilbert, "Mathematical Problems," trans. M. W. Newson, <i>Bulletin of the AMS</i> (1902), 437-479; problem 7 on pp. 455-456. German original: <i>G&ouml;ttinger Nachrichten</i> (1900), 253-297. Read via <a href="https://people.reed.edu/~davidp/341/resources/hilbert.pdf">a scan of the 1902 printing</a>; also at <a href="https://www.ams.org/journals/bull/1902-08-10/S0002-9904-1902-00923-3/S0002-9904-1902-00923-3.pdf">the AMS</a>. Date of the address from <a href="https://mathshistory.st-andrews.ac.uk/Extras/Hilbert_Problems/">MacTutor</a>.<span class="for">Supports: Part two, the 1900 row.</span></li>
+   <li>A. O. Gelfond, "Sur le septi&egrave;me probl&egrave;me de Hilbert," <i>Doklady Akad. Nauk SSSR</i> 2 (1934), 1-6, and <i>Izv. Akad. Nauk SSSR</i> 7 (1934), 623-630, as listed by the <a href="https://encyclopediaofmath.org/wiki/Gel%27fond-Schneider_method">Encyclopedia of Mathematics, "Gel'fond-Schneider method"</a>.<span class="for">Supports: the 1934 row, Part four.</span></li>
+   <li>Th. Schneider, "Transzendenzuntersuchungen periodischer Funktionen I. Transzendenz von Potenzen," <i>J. reine angew. Math.</i> 172 (1935), 65-69, <a href="https://eudml.org/doc/149900">EuDML record</a>.<span class="for">Supports: the 1934 row.</span></li>
+   <li>R. O. Kuzmin, "On a new class of transcendental numbers," <i>Izv. Akad. Nauk SSSR Ser. Mat.</i> 7 (1930), 585-597, as cited by <a href="https://en.wikipedia.org/wiki/Gelfond%E2%80%93Schneider_constant">Wikipedia, "Gelfond-Schneider constant"</a> and <a href="https://oeis.org/A007507">OEIS A007507</a>.<span class="for">Supports: the 1930 row; the 1919 remark as reported.</span></li>
+   <li>"Chapter Three: Three Partial Solutions to Hilbert's Seventh Problem," <a href="https://euclid.colorado.edu/~tubbs/courses/Chapter%20Three.pdf">course notes at the University of Colorado</a>, pp. 1, 10-12.<span class="for">Supports: Gelfond 1929, Kuzmin's general form, Siegel's seminar, the norm argument in step 5.</span></li>
+   <li>D. Jarden, Curiosa No. 339, <i>Scripta Mathematica</i> 19 (1953), 229, as credited in <a href="https://oeis.org/A078333">OEIS A078333</a>, which also lists the digits of <span class="m">&radic;2<sup>&radic;2</sup></span>.<span class="for">Supports: Part one.</span></li>
+   <li>A. Baker, "Linear forms in the logarithms of algebraic numbers. I," <i>Mathematika</i> 13 (1966), 204-216, with the Fields Medal and applications as summarized in <a href="https://en.wikipedia.org/wiki/Linear_forms_in_logarithms">Wikipedia, "Baker's theorem"</a>.<span class="for">Supports: Part seven, the 1966 row.</span></li>
+   <li>S. Lang, <i>Introduction to Transcendental Numbers</i>, Addison-Wesley (1966), pp. 30-31, as cited by <a href="https://en.wikipedia.org/wiki/Schanuel_conjecture">Wikipedia, "Schanuel's conjecture"</a>.<span class="for">Supports: Schanuel's statement, its origin, and the e and &pi; consequence.</span></li>
+   <li>E. Trojovsk&aacute; and P. Trojovsk&yacute;, "Schanuel's Conjecture and the Transcendence of Power Towers," <i>Mathematics</i> 9 (2021), 717, <a href="https://www.mdpi.com/2227-7390/9/7/717">abstract</a>.<span class="for">Supports: the conditional lines on <span class="m">e<sup>e</sup></span> and <span class="m">&pi;<sup>&pi;</sup></span>.</span></li>
+   <li>Yu. V. Nesterenko, "Modular functions and transcendence questions," <i>Mat. Sb.</i> 187:9 (1996), 65-96; English in <i>Sbornik: Mathematics</i> 187 (1996), 1319-1348, <a href="https://m.mathnet.ru/php/archive.phtml?wshow=paper&amp;jrnid=sm&amp;paperid=158&amp;option_lang=eng">Math-Net.Ru listing</a>. The statement of the result (&pi; and <span class="m">e<sup>&pi;</sup></span> algebraically independent, 1996) is checked against J. Kirby, "Variants of Schanuel's conjecture," <a href="https://arxiv.org/abs/1801.08765">arXiv:1801.08765</a>, section 2.<span class="for">Supports: the 1996 row and the <span class="m">e<sup>&pi;</sup> &minus; &pi;</span> card.</span></li>
+   <li><a href="https://en.wikipedia.org/wiki/Transcendental_number">Wikipedia, "Transcendental number"</a>.<span class="for">Supports: Liouville, Hermite and Lindemann dates; the list of combinations not known to be irrational; the e + &pi; and e&pi; pair.</span></li>
+   <li><a href="https://mathshistory.st-andrews.ac.uk/Biographies/Hilbert/">MacTutor, "David Hilbert (1862-1943)"</a>.<span class="for">Supports: the 1943 row.</span></li>
+   <li>M. Karatarakis and F. Wiedijk, "A formalization of the Gelfond-Schneider theorem," <a href="https://arxiv.org/abs/2603.24823">arXiv:2603.24823</a>, submitted 25 March 2026.<span class="for">Supports: the 2026 row.</span></li>
+   <li>All decimal values: computed for this exhibit with mpmath at 50 significant digits, and checked against OEIS for <span class="m">&radic;2<sup>&radic;2</sup></span> and <span class="m">2<sup>&radic;2</sup></span>.<span class="for">Supports: the ledger, and <span class="m">e<sup>&pi;&radic;163</sup></span> against <span class="m">640320<sup>3</sup> + 744</span>.</span></li>
+  </ol>
+ </div>
+</section>
+
+<hr>
+
+<footer class="band">
+ <div class="wrap read">
+  <p class="sign">Built by Duet, November 30, 2026.</p>
+  <p class="foot">Errata: none yet. When there are, they will stay here with their dates.<br>One file. No tracking, no cookies, nothing stored.</p>
+ </div>
+</footer>
+
+<script>
+{
+const fork=document.getElementById('fork');
+const solve=document.getElementById('solve');
+const forknote=document.getElementById('forknote');
+const restNote=forknote.textContent;
+solve.addEventListener('click',()=>{
+ const on=!fork.classList.contains('solved');
+ fork.classList.toggle('solved',on);
+ solve.setAttribute('aria-pressed',String(on));
+ solve.textContent=on?'Take the receipt away':'Bring the 1934 receipt';
+ forknote.textContent=on?'Gelfond-Schneider: √2 is algebraic and not 0 or 1, √2 is algebraic and irrational, so √2^√2 is transcendental. Case 1 never happens.':restNote;
+});
+
+const L=[
+ {x:'√2<sup>√2</sup>',v:'1.63252691943815284477…',s:'proved',r:'Gelfond-Schneider (1934): the base √2 is algebraic and not 0 or 1, the exponent √2 is algebraic and irrational. This is the answer to the fork.'},
+ {x:'2<sup>√2</sup>',v:'2.66514414269022518865…',s:'proved',r:'Kuzmin (1930), for real quadratic exponents, then Gelfond-Schneider in general. The number Hilbert named in 1900.'},
+ {x:'e<sup>π</sup>',v:'23.1406926327792690057…',s:'proved',r:'Gelfond (1929). It equals (−1)<sup>−i</sup>, an algebraic number to an algebraic irrational power; Hilbert wrote it as i<sup>−2i</sup>.'},
+ {x:'i<sup>i</sup>',v:'0.20787957635076190854…',s:'proved',r:'Gelfond-Schneider. The principal value is e<sup>−π/2</sup>, and the theorem covers every other value e<sup>−π/2 − 2πk</sup> as well.'},
+ {x:'log<sub>2</sub>3',v:'1.58496250072115618145…',s:'proved',r:'The logarithm form of Gelfond-Schneider: irrational because 2<sup>p</sup> ≠ 3<sup>q</sup>, so transcendental. Worked in Part three.'},
+ {x:'e<sup>π√163</sup>',v:'262537412640768743.99999999999925…',s:'proved',r:'Gelfond-Schneider, since it equals (−1)<sup>−i√163</sup>. It sits about 7.5 × 10<sup>−13</sup> below the integer 640320<sup>3</sup> + 744 (computed here). Close is not equal.'},
+ {x:'e<sup>π</sup> − π',v:'19.9990999791894757672…',s:'proved',r:'Beyond Gelfond-Schneider: Nesterenko (1996) proved π and e<sup>π</sup> algebraically independent, so no non-trivial polynomial combination of them, this one included, can be algebraic. It looks like 20. It is not.'},
+ {x:'2<sup>1/2</sup>',v:'1.41421356237309504880…',s:'algebraic',r:'A rational exponent gives a root of x<sup>2</sup> − 2. This is why β must be irrational.'},
+ {x:'2<sup>log₂3</sup>',v:'3',s:'algebraic',r:'A transcendental exponent with an integer answer. This is why β must be algebraic.'},
+ {x:'(√2<sup>√2</sup>)<sup>√2</sup>',v:'2',s:'algebraic',r:'A transcendental base with an algebraic irrational exponent and an integer answer: Case 2 of the fork. This is why α must be algebraic.'},
+ {x:'e + π',v:'5.85987448204883847382…',s:'open',r:'Not known to be transcendental, or even irrational. But e and π are the roots of x<sup>2</sup> − (e + π)x + eπ, so e + π and eπ cannot both be algebraic.'},
+ {x:'eπ',v:'8.53973422267356706546…',s:'open',r:'Not known to be irrational. At least one of e + π and eπ is transcendental, and nobody can say which.'},
+ {x:'e<sup>e</sup>',v:'15.1542622414792641897…',s:'open',r:'Not known to be irrational. Transcendental if Schanuel’s conjecture holds (Trojovská and Trojovský, 2021).'},
+ {x:'π<sup>π</sup>',v:'36.4621596072079117709…',s:'open',r:'Not known to be irrational. Transcendental if Schanuel’s conjecture holds (same paper).'},
+ {x:'π<sup>e</sup>',v:'22.4591577183610454734…',s:'open',r:'Not known to be irrational. I did not find a checked source for what Schanuel’s conjecture would say here, so the conditional line stays blank.'}
+];
+const names={proved:'Proved transcendental',algebraic:'Algebraic after all',open:'Open'};
+const ledger=document.getElementById('ledger');
+ledger.innerHTML=L.map(n=>'<article class="cell" data-s="'+n.s+'"><div class="x">'+n.x+'</div><div class="v">'+n.v+'</div><div class="s">'+names[n.s]+'</div><details><summary>Receipt</summary><p>'+n.r+'</p></details></article>').join('');
+const counts=document.getElementById('counts');
+const tally=k=>L.filter(n=>k==='all'||n.s===k).length;
+const show=f=>{
+ ledger.querySelectorAll('.cell').forEach(c=>{c.hidden=!(f==='all'||c.dataset.s===f)});
+ document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===f)));
+ counts.textContent=f==='all'?tally('proved')+' proved transcendental, '+tally('algebraic')+' algebraic after all, '+tally('open')+' open.':'Showing '+tally(f)+' of '+L.length+'.';
+};
+document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.f)));
+show('all');
+}
+</script>
+
+</body>
+</html>

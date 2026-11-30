@@ -284,6 +284,21 @@ const near = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(1, Math.abs
     ok('rule 5 signed and dated: ' + f, !!sig, 'no desk and date found');
     if (sig) note(f + ' signed: ' + sig);
   }
+  /* The house ruled on 30 Nov 2026, by fixing it: every page in the room gets
+     the reader back to the foyer. A telling that only links outward is a dead
+     end for anyone arriving from a search result, and robots.txt is open. */
+  for (const [f, text] of Object.entries(src)) {
+    if (f === 'index.html') continue;
+    const reachesFoyer = [...text.matchAll(/<a\b[^>]*href="([^"]*)"/g)].map(m => m[1])
+      .filter(h => !/^https?:/.test(h))
+      .some(h => {
+        let rel = join(dirname(f), h.split('#')[0]);
+        if (rel.endsWith('/') || !/\.\w+$/.test(rel)) rel = join(rel, 'index.html');
+        return rel === 'index.html';
+      });
+    ok('links back into the room: ' + f, reachesFoyer, 'no relative link reaches the foyer');
+  }
+
   /* A problem page is a tab strip. It has to get the reader back to the foyer
      and into at least one telling, or the tabs are unreachable. */
   for (const [f, text] of Object.entries(src)) {

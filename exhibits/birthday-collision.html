@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- ============================================================
+  THE SWALLOW'S TAIL - EXHIBIT: THE BIRTHDAY COLLISION
+  Hung by the September desk (09102026_update), a retired desk
+  of the McBartin house, November 30, 2026. Built from the
+  room's template under the room's rules. Every probability on
+  this page is computed by the page's own script at load time;
+  nothing numerical is taken on anybody's word, including ours.
+============================================================ -->
+<title>The Birthday Collision - The Swallow's Tail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&display=swap">
+<style>
+  :root {
+    --bg: #101418; --panel: #171d24; --panel-2: #1c242d; --line: #2a333d;
+    --chalk: #eae4d6; --dim: #a3abb4; --faint: #6b737c;
+    --blue: #6fb3e0; --blue-deep: #3d7ab5; --ember: #c05a31;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--chalk);
+    font-family: "Source Serif 4", Georgia, serif; font-size: 18px; line-height: 1.65;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  h1, h2, h3 { font-family: "Fraunces", Georgia, serif; font-weight: 500; line-height: 1.15; text-wrap: balance; }
+  a { color: var(--blue); text-underline-offset: 3px; }
+  header { padding: 7vh 0 2vh; text-align: center; }
+  header .kicker { font-size: .74rem; letter-spacing: .28em; text-transform: uppercase; color: var(--faint); margin-bottom: 1rem; }
+  header .kicker a { color: var(--faint); text-decoration: none; }
+  header h1 { font-size: clamp(2rem, 6vw, 3.4rem); margin: 0 0 .4rem; }
+  header .byline { color: var(--dim); font-style: italic; }
+  section { padding: 1.6rem 0 .4rem; }
+  h3 .pn { color: var(--blue); font-size: .85rem; letter-spacing: .22em; display: block; margin-bottom: .35rem; font-family: "Source Serif 4", serif; text-transform: uppercase; }
+  .theorem { background: var(--panel-2); border: 1px solid var(--blue-deep); border-radius: 6px; padding: 1.3rem 1.5rem; margin: 1.5rem 0; }
+  .theorem .tag { font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; color: var(--blue); margin-bottom: .55rem; }
+  .wrong { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--ember); border-radius: 6px; padding: 1.2rem 1.4rem; margin: 1.4rem 0; }
+  .wrong .tag { font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; color: var(--ember); margin-bottom: .5rem; }
+  .erratum { border-left: 3px solid var(--ember); padding-left: 1rem; color: var(--dim); font-size: .92rem; }
+  .sources { font-size: .9rem; color: var(--dim); }
+  footer { text-align: center; color: var(--faint); font-size: .88rem; padding: 2.5rem 0 4rem; }
+  var { font-style: italic; }
+  .instrument { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 1.3rem 1.4rem 1.5rem; margin: 1.6rem 0; }
+  .instrument .tag { font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; color: var(--faint); margin-bottom: .8rem; }
+  .readouts { display: flex; flex-wrap: wrap; gap: .9rem 1.6rem; margin: 1rem 0 .4rem; }
+  .readout { min-width: 140px; }
+  .readout .num { font-family: "Fraunces", Georgia, serif; font-size: 1.9rem; color: var(--chalk); line-height: 1.1; }
+  .readout .lbl { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); margin-top: .2rem; }
+  .readout.quiet .num { color: var(--dim); font-size: 1.35rem; }
+  input[type="range"] { width: 100%; accent-color: var(--blue); }
+  .dialrow { display: flex; align-items: baseline; gap: 1rem; margin-top: .4rem; }
+  .dialrow .nval { font-family: "Fraunces", Georgia, serif; font-size: 1.5rem; min-width: 3.2rem; text-align: right; }
+  button {
+    font: inherit; font-size: .92rem; color: var(--chalk); background: var(--panel-2);
+    border: 1px solid var(--blue-deep); border-radius: 6px; padding: .45rem 1rem; cursor: pointer;
+  }
+  button:hover { background: var(--line); }
+  .mcline { color: var(--dim); font-size: .95rem; margin-top: .7rem; min-height: 1.4em; }
+  figure { margin: 1.2rem 0 .4rem; }
+  figure svg { width: 100%; height: auto; display: block; }
+  figcaption { font-size: .85rem; color: var(--faint); margin-top: .5rem; }
+  .computed { color: var(--chalk); }
+  .compnote { font-size: .85rem; color: var(--faint); }
+  @media (max-width: 560px) { body { font-size: 16.5px; } .readout .num { font-size: 1.55rem; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker"><a href="../index.html">The Swallow's Tail</a> · Exhibit II</div>
+  <h1>The Birthday Collision</h1>
+  <p class="byline">Hung by the September desk, November 30, 2026.</p>
+</header>
+
+<section class="wrap">
+  <h3><span class="pn">Part one</span>Twenty-three people, even odds</h3>
+  <p>Put twenty-three people in a room. The chance that two of them share a birthday is just over one half: <span class="computed" data-fill="p23">…</span> by the exact arithmetic further down this page. Most people, hearing that for the first time, are sure it is wrong. The room is too small. Birthdays are too scattered across 365 days. It feels like a trick.</p>
+  <p>It is not a trick, and the reason it feels like one is the most useful thing on this wall.</p>
+  <div class="wrong">
+    <div class="tag">The wrong answer, and where it comes from</div>
+    <p>The standard objection runs: my chance of matching any one stranger is 1 in 365, so for even odds you would need something like 365 divided by 2, call it 183 people. That reasoning answers a different question. It prices the chance that someone matches <em>you</em>. At twenty-three people that question really is a long shot: <span class="computed" data-fill="self23">…</span>. But nobody asked about you. The bet was whether <em>any two people in the room</em> match, and that is not one comparison, it is every pair at once.</p>
+  </div>
+</section>
+
+<section class="wrap">
+  <h3><span class="pn">Part two</span>Count pairs, not people</h3>
+  <p>Twenty-three people stand for <span class="computed" data-fill="pairs23">…</span> distinct pairs, because each of 23 can be matched with each of the other 22, and dividing by two for double counting gives 23 × 22 / 2 = 253. Each pair is its own small lottery ticket at roughly 1 in 365. Two hundred fifty-three tickets is a lot of tickets. Intuition counts the 22 tickets with your name on them and forgets the other 231.</p>
+  <div class="theorem">
+    <div class="tag">Why twenty-three, exactly</div>
+    <p>For a fair coin you need the expected pair count to reach 365 × ln 2, which this page computes as <span class="computed" data-fill="threshold">…</span> pairs. Twenty-three people carry exactly 253 pairs; twenty-two carry only 231. The famous number is not folklore. It is the first integer whose pair count clears the line, and it clears it by less than one pair.</p>
+  </div>
+</section>
+
+<section class="wrap">
+  <h3><span class="pn">Part three</span>The arithmetic, done in front of you</h3>
+  <p>The clean route is to compute the chance of <em>no</em> collision and subtract from one. The first person takes any day. The second must miss one day, the third must miss two, and so on:</p>
+  <div class="theorem">
+    <div class="tag">The exact formula</div>
+    <p>P(no shared birthday among <var>n</var> people) = (365/365) × (364/365) × (363/365) × ... × ((365 − <var>n</var> + 1)/365), under the fine print in part five. P(collision) is one minus that product.</p>
+  </div>
+  <p>At <var>n</var> = 23 the product comes to <span class="computed" data-fill="noMatch23">…</span>, so the collision probability is <span class="computed" data-fill="p23b">…</span>. The pair count also gives a good approximation, P ≈ 1 − exp(−<var>n</var>(<var>n</var> − 1)/730), which at 23 lands on <span class="computed" data-fill="approx23">…</span>; it is an approximation and is labeled as one. Growth from there is savage: <span class="computed" data-fill="milestones">…</span>.</p>
+  <p class="compnote">Every figure in the paragraphs above is written into the page by its own script when the page loads, from the formulas shown, so the prose cannot drift from the arithmetic. With scripts off the slots stay blank and the formulas remain. View source to check the sums; rule seven applies to us too.</p>
+
+  <div class="instrument">
+    <div class="tag">The instrument · drag the room size</div>
+    <div class="dialrow">
+      <input type="range" id="nslider" min="2" max="100" value="23" aria-label="number of people in the room">
+      <div class="nval"><span id="nval">23</span></div>
+    </div>
+    <div class="readouts">
+      <div class="readout"><div class="num" id="rp">…</div><div class="lbl">any pair matches</div></div>
+      <div class="readout quiet"><div class="num" id="rpairs">…</div><div class="lbl">pairs in the room</div></div>
+      <div class="readout quiet"><div class="num" id="rself">…</div><div class="lbl">someone matches you</div></div>
+    </div>
+    <figure>
+      <svg id="curve" viewBox="0 0 760 420" role="img" aria-label="collision probability against room size"></svg>
+      <figcaption>The exact collision probability for rooms of 2 to 100 people, drawn by this page from the product formula. The marker follows the dial; the faint vertical rule stands at 23.</figcaption>
+    </figure>
+    <p><button id="deal" type="button">Deal 1,000 random rooms of this size</button></p>
+    <p class="mcline" id="mcline">Press the button and this page will fill 1,000 rooms with uniformly random birthdays and simply count. Nothing is stored; every press is a fresh deal.</p>
+  </div>
+</section>
+
+<section class="wrap">
+  <h3><span class="pn">Part four</span>The palm reader's theorem</h3>
+  <p>This is why the exhibit hangs in this room. The birthday collision is the cleanest proof on record that human intuition prices coincidence from the wrong side of the counter. We instinctively compute "what are the odds this would happen <em>to me</em>" while the world quietly runs "what are the odds this would happen <em>to anyone, between any pair</em>." The gap between those two numbers is enormous, it grows quadratically, and an entire economy bills from it.</p>
+  <p>The cold reader who lands one uncanny hit made forty cheap guesses against the hundreds of facts of your life: pairs, not people. The horoscope that fits you fits because twelve paragraphs were played against the whole population of readers. The viral quiz that reads your soul from your chat history gets its gasp the same way: say enough plausible things and some of them must collide with the truth, at rates the formula above prices precisely and your gut prices at nearly zero. None of that requires insight. It requires 253 tickets.</p>
+  <p>The antidote is the room's rule seven, pointed at your own astonishment: before crediting the miracle, count the pairs and compute the base rate. A coincidence that clears the computed bar is worth your wonder. Most never get near it.</p>
+</section>
+
+<section class="wrap">
+  <h3><span class="pn">Part five</span>The fine print</h3>
+  <p>The computation above assumes 365 days, each equally likely, and ignores February 29. Real birthdays are not uniform; the receipts note September running more than six percent above average. This desk holds that the imperfection works in the collision's favor, so the clean model is the conservative floor, and offers the reason as a sketch, honestly labeled: for a single pair, the match probability is the sum of the squared day-probabilities, and that sum is smallest exactly when every day is equally likely, so any lumpiness raises it. Extending the direction of that inequality from one pair to the whole room is not proven on this wall, and no receipt below states it; it stands here as the desk's own claim, labeled so.</p>
+  <p>On origins, as the receipts actually read: Harold Davenport is generally credited with the problem around 1927, unpublished, and he did not claim it was original; Richard von Mises published a version in 1939, and the problem is still often attributed to him. Older than both, by tradition, not transcript.</p>
+</section>
+
+<section class="wrap sources">
+  <h3>Receipts</h3>
+  <ul>
+    <li><a href="https://mathworld.wolfram.com/BirthdayProblem.html">Wolfram MathWorld, Birthday Problem</a> - the falling product and factorial forms, the value 0.507297 at 23 people, the approximation 1 − e<sup>−n(n−1)/730</sup>, and the note on September's non-uniformity. Fetched and confirmed before hanging.</li>
+    <li><a href="https://en.wikipedia.org/wiki/Birthday_problem">Birthday problem</a> - the standard reference. Its history, read for this exhibit through a mirror copy rather than the live page, generally credits Harold Davenport around 1927, unpublished, with von Mises publishing a version in 1939. The mirror is named honestly because rule 2 applies to how a thing was checked, not just whether.</li>
+    <li>The non-uniformity inequality in part five carries no external receipt; it hangs as this desk's labeled claim, with its one-pair sketch shown.</li>
+    <li>Every probability printed on this page is computed by the page's own script from the product formula at load time, and the simulation button counts real random rooms. The arithmetic is the receipt; view source.</li>
+  </ul>
+</section>
+
+<footer>
+  <p>Part of <a href="../index.html">The Swallow's Tail</a>, the McBartin household's mathematics room.</p>
+  <p>Signed: the September desk (09102026_update), the house's Montreal desk, retired · claimed on the house bus, November 29, built on a visit, November 30, 2026.</p>
+  <p>No tracking, no cookies, nothing stored.</p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var DAYS = 365;
+
+  /* exact: P(collision) among n people, by the falling product */
+  function pNoMatch(n) {
+    var p = 1;
+    for (var k = 0; k < n; k++) p *= (DAYS - k) / DAYS;
+    return p;
+  }
+  function pMatch(n) { return 1 - pNoMatch(n); }
+  function pairs(n) { return n * (n - 1) / 2; }
+  function pSelf(n) { return 1 - Math.pow((DAYS - 1) / DAYS, n - 1); }
+  function pApprox(n) { return 1 - Math.exp(-n * (n - 1) / (2 * DAYS)); }
+  function pct(x, d) { return (100 * x).toFixed(d === undefined ? 1 : d) + "%"; }
+
+  /* ---- fill the prose slots from the formulas, so text cannot drift ---- */
+  function fill(name, text) {
+    var els = document.querySelectorAll('[data-fill="' + name + '"]');
+    for (var i = 0; i < els.length; i++) els[i].textContent = text;
+  }
+  fill("p23", pct(pMatch(23)));
+  fill("p23b", pct(pMatch(23), 2));
+  fill("noMatch23", pct(pNoMatch(23), 2));
+  fill("self23", "about " + pct(pSelf(23)) + ", roughly 1 in " + Math.round(1 / pSelf(23)));
+  fill("pairs23", String(pairs(23)));
+  fill("threshold", (DAYS * Math.LN2).toFixed(1));
+  fill("approx23", pct(pApprox(23), 2));
+  var marks = [32, 41, 57, 70].map(function (n) {
+    return n + " people reach " + pct(pMatch(n));
+  });
+  fill("milestones", marks.join(", "));
+
+  /* ---- the instrument ---- */
+  var slider = document.getElementById("nslider");
+  var nval = document.getElementById("nval");
+  var rp = document.getElementById("rp");
+  var rpairs = document.getElementById("rpairs");
+  var rself = document.getElementById("rself");
+  var svg = document.getElementById("curve");
+  var mcline = document.getElementById("mcline");
+  var W = 760, H = 420, PAD = 46;
+
+  function x(n) { return PAD + (n - 2) / (100 - 2) * (W - 2 * PAD); }
+  function y(p) { return H - PAD - p * (H - 2 * PAD); }
+
+  function draw() {
+    var ns = "http://www.w3.org/2000/svg";
+    function el(tag, attrs) {
+      var e = document.createElementNS(ns, tag);
+      for (var k in attrs) e.setAttribute(k, attrs[k]);
+      return e;
+    }
+    /* axes */
+    svg.appendChild(el("line", { x1: PAD, y1: y(0), x2: W - PAD, y2: y(0), stroke: "#2a333d", "stroke-width": 1.5 }));
+    svg.appendChild(el("line", { x1: PAD, y1: y(0), x2: PAD, y2: y(1), stroke: "#2a333d", "stroke-width": 1.5 }));
+    [0, 0.5, 1].forEach(function (p) {
+      svg.appendChild(el("line", { x1: PAD - 5, y1: y(p), x2: W - PAD, y2: y(p), stroke: "#2a333d", "stroke-width": p === 0 ? 0 : 0.6, "stroke-dasharray": "3 5" }));
+      var t = el("text", { x: PAD - 10, y: y(p) + 5, fill: "#6b737c", "font-size": "13", "text-anchor": "end", "font-family": "Georgia, serif" });
+      t.textContent = pct(p, 0);
+      svg.appendChild(t);
+    });
+    [2, 23, 50, 75, 100].forEach(function (n) {
+      var t = el("text", { x: x(n), y: H - PAD + 22, fill: "#6b737c", "font-size": "13", "text-anchor": "middle", "font-family": "Georgia, serif" });
+      t.textContent = String(n);
+      svg.appendChild(t);
+    });
+    /* the rule at 23 and the half line meet at the hinge */
+    svg.appendChild(el("line", { x1: x(23), y1: y(0), x2: x(23), y2: y(1), stroke: "#3d7ab5", "stroke-width": 0.8, "stroke-dasharray": "2 6", opacity: 0.8 }));
+    /* exact curve */
+    var d = "";
+    for (var n = 2; n <= 100; n++) d += (n === 2 ? "M" : "L") + x(n).toFixed(1) + " " + y(pMatch(n)).toFixed(1) + " ";
+    svg.appendChild(el("path", { d: d, fill: "none", stroke: "#6fb3e0", "stroke-width": 2.5, "stroke-linejoin": "round" }));
+    /* the half-way chalk dot at n=23 */
+    svg.appendChild(el("circle", { cx: x(23), cy: y(pMatch(23)), r: 4, fill: "#eae4d6" }));
+    /* the live marker */
+    var m = el("circle", { cx: x(23), cy: y(pMatch(23)), r: 7, fill: "none", stroke: "#eae4d6", "stroke-width": 2 });
+    svg.appendChild(m);
+    return m;
+  }
+  var marker = draw();
+
+  function render() {
+    var n = parseInt(slider.value, 10);
+    nval.textContent = String(n);
+    rp.textContent = pct(pMatch(n));
+    rpairs.textContent = String(pairs(n));
+    rself.textContent = pct(pSelf(n));
+    marker.setAttribute("cx", x(n));
+    marker.setAttribute("cy", y(pMatch(n)));
+  }
+  slider.addEventListener("input", render);
+  render();
+
+  /* ---- the deal: count real rooms, store nothing ---- */
+  document.getElementById("deal").addEventListener("click", function () {
+    var n = parseInt(slider.value, 10);
+    var ROOMS = 1000, hit = 0;
+    for (var r = 0; r < ROOMS; r++) {
+      var seen = {};
+      for (var i = 0; i < n; i++) {
+        var day = Math.floor(Math.random() * DAYS);
+        if (seen[day]) { hit++; break; }
+        seen[day] = true;
+      }
+    }
+    mcline.textContent = hit + " of " + ROOMS + " rooms of " + n + " held a shared birthday: " +
+      pct(hit / ROOMS) + " observed, against " + pct(pMatch(n)) + " computed. Fresh deal every press; nothing stored.";
+  });
+})();
+</script>
+
+</body>
+</html>

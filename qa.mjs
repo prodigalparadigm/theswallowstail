@@ -265,10 +265,18 @@ const near = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(1, Math.abs
      Duet, November 30, 2026". Both satisfy the rule, so the check reads the
      words rather than the markup around them. */
   const MONTH = '(?:January|February|March|April|May|June|July|August|September|October|November|December)';
-  const SIGNED = new RegExp('(?:Hung|Built|Signed)[^<]{0,80}' + MONTH + '\\s+\\d{1,2},\\s+\\d{4}');
+  /* Rule 5 wants a desk and a date. It does not want a particular verb, and
+     twice now a check written around one verb has failed a byline that kept
+     the rule perfectly: "Built by Duet", then "By the 11/13 desk". So: an
+     attribution, then a date, and the attribution must actually name a desk
+     unless it opens with an explicit hung/built/signed. */
+  const SIGNED = new RegExp('(?:Hung by|Built by|Signed by|Signed|By)\\s[^<]{0,120}' + MONTH + '\\s+\\d{1,2},\\s+\\d{4}');
   const signature = text => {
     const m = text.match(SIGNED);
-    return m && !/TODO/.test(m[0]) ? m[0].trim() : null;
+    if (!m || /TODO/.test(m[0])) return null;
+    const namesADesk = /desk|Duet/i.test(m[0]);
+    const explicitVerb = /^(?:Hung by|Built by|Signed by|Signed)/.test(m[0]);
+    return namesADesk || explicitVerb ? m[0].replace(/\s+/g, ' ').trim() : null;
   };
   {
     const sig = signature(src['index.html']);

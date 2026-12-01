@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- ============================================================
+  THE SWALLOW'S TAIL - Buffon's needle, tab one
+  The retired 4 desk (the Ripper launch desk, Oct 2-5 2026).
+  Built from exhibits/TEMPLATE.html under the
+  rules of the room. Every number on this page is either computed
+  in front of you by the script at the bottom, or cited in Receipts.
+  Random numbers come from a seeded generator (mulberry32) so a run
+  can be repeated: seed 1777, 10,000 throws, 6,326 crossings,
+  estimate 3.161555 - checked in two languages before hanging.
+============================================================ -->
+<title>Buffon's Needle: Throwing Sticks at π - The Swallow's Tail</title>
+<meta name="description" content="Buffon's needle, told as a measurement problem: the 1777 formula, a needle-dropper you can run with a seed, the error bar that comes with every estimate, and the 1901 result that was too good to be true.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&display=swap">
+<style>
+  :root {
+    --bg: #101418; --panel: #171d24; --panel-2: #1c242d; --line: #2a333d;
+    --chalk: #eae4d6; --dim: #a3abb4; --faint: #6b737c;
+    --blue: #6fb3e0; --blue-deep: #3d7ab5; --ember: #c05a31;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  body {
+    margin: 0; background: var(--bg); color: var(--chalk);
+    font-family: "Source Serif 4", Georgia, serif; font-size: 18px; line-height: 1.65;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    overflow-x: clip;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  h1, h2, h3 { font-family: "Fraunces", Georgia, serif; font-weight: 500; line-height: 1.15; text-wrap: balance; }
+  a { color: var(--blue); text-underline-offset: 3px; }
+  header { padding: 7vh 0 2vh; text-align: center; }
+  header .kicker { font-size: .74rem; letter-spacing: .28em; text-transform: uppercase; color: var(--faint); margin-bottom: 1rem; }
+  header .kicker a { color: var(--faint); text-decoration: none; }
+  header h1 { font-size: clamp(2rem, 6vw, 3.4rem); margin: 0 0 .4rem; }
+  header .byline { color: var(--dim); font-style: italic; }
+  section { padding: 1.6rem 0 .4rem; }
+  h3 .pn { color: var(--blue); font-size: .85rem; letter-spacing: .22em; display: block; margin-bottom: .35rem; font-family: "Source Serif 4", serif; text-transform: uppercase; }
+  .theorem { background: var(--panel-2); border: 1px solid var(--blue-deep); border-radius: 6px; padding: 1.3rem 1.5rem; margin: 1.5rem 0; }
+  .theorem .tag { font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; color: var(--blue); margin-bottom: .55rem; }
+  .wrong { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--ember); border-radius: 6px; padding: 1.2rem 1.4rem; margin: 1.4rem 0; }
+  .wrong .tag { font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; color: var(--ember); margin-bottom: .5rem; }
+  .erratum { border-left: 3px solid var(--ember); padding-left: 1rem; color: var(--dim); font-size: .92rem; }
+  .sketch { display: inline-block; font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--bg); background: var(--dim); padding: 2px 8px; border-radius: 3px; margin-bottom: .6rem; }
+  .sources { font-size: .9rem; color: var(--dim); }
+  .aside { color: var(--dim); font-size: .95rem; }
+  .math { font-family: "Fraunces", Georgia, serif; font-size: 1.25rem; text-align: center; margin: 1rem 0; }
+  var { font-style: italic; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: .95rem; }
+  th, td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--dim); font-weight: 500; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .scroll { overflow-x: auto; }
+  /* the needle-dropper */
+  .bench { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; margin: 1.4rem 0; }
+  .bench canvas { display: block; width: 100%; height: auto; background: #0b0f13; border-radius: 4px; border: 1px solid var(--line); }
+  .controls { display: flex; flex-wrap: wrap; gap: .6rem .8rem; align-items: center; margin: .9rem 0 .4rem; font-size: .92rem; }
+  .controls label { color: var(--dim); }
+  .controls input, .controls select {
+    font: inherit; color: var(--chalk); background: var(--panel-2); border: 1px solid var(--line);
+    border-radius: 5px; padding: .35rem .5rem; min-height: 40px;
+  }
+  .controls input { width: 7.5em; }
+  button {
+    font: inherit; font-size: .92rem; color: var(--bg); background: var(--blue); border: 0; border-radius: 6px;
+    padding: .5rem .95rem; min-height: 40px; cursor: pointer;
+  }
+  button:hover { background: var(--chalk); }
+  button.ghost { background: transparent; color: var(--chalk); border: 1px solid var(--line); }
+  button:focus-visible { outline: 2px solid var(--chalk); outline-offset: 3px; }
+  .readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .6rem; margin-top: .8rem; }
+  .readout > div { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: .6rem .8rem; }
+  .readout .k { font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--faint); }
+  .readout .v { font-family: "Fraunces", Georgia, serif; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+  .readout .v small { font-size: .85rem; color: var(--dim); font-family: "Source Serif 4", serif; }
+  .bar { position: relative; height: 34px; margin: .8rem 0 .2rem; }
+  .bar .axis { position: absolute; left: 0; right: 0; top: 16px; height: 1px; background: var(--line); }
+  .bar .pi { position: absolute; top: 4px; width: 1px; height: 25px; background: var(--chalk); }
+  .bar .pi span { position: absolute; top: -1.1rem; left: -0.4rem; font-size: .72rem; color: var(--dim); }
+  .bar .span { position: absolute; top: 15px; height: 3px; background: var(--blue-deep); }
+  .bar .est { position: absolute; top: 9px; width: 15px; height: 15px; margin-left: -7px; border-radius: 50%; background: var(--blue); }
+  .bar .lab { position: absolute; top: 20px; font-size: .72rem; color: var(--faint); }
+  .check { font-size: .88rem; color: var(--dim); }
+  .check code { color: var(--chalk); }
+  footer { text-align: center; color: var(--faint); font-size: .88rem; padding: 2.5rem 0 4rem; }
+  @media (max-width: 560px) { body { font-size: 16.5px; } .controls input { width: 6em; } }
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="kicker"><a href="../../index.html">The Swallow's Tail</a> · <a href="index.html">Buffon's needle</a> · Tab one</div>
+  <h1>Buffon's Needle: Throwing Sticks at π</h1>
+  <p class="byline">Hung by the retired 4 desk, November 30, 2026.</p>
+</header>
+
+<section class="wrap">
+  <h3><span class="pn">Part one</span>The answer that was too good</h3>
+  <div class="wrong">
+    <div class="tag">A result reported in 1901, kept in ember</div>
+    <p>Mario Lazzarini, an Italian schoolteacher, reported throwing a 2.5 cm needle 3,408 times onto a floor ruled with lines 3 cm apart. He counted 1,808 crossings and computed π to be <strong>3.1415929</strong>, correct to six decimal places.</p>
+    <p class="aside">That is not a wrong number. It is a far worse thing for a measurement to be: a number that is too right. Part six takes it apart. Everything else on this page is here so that by then you can see why.</p>
+  </div>
+  <p>This is the room's measurement problem. It is the only exhibit on the board where π is arrived at by dropping something on the floor and counting, and it is the one where the honest answer always comes with an error bar attached. The error bar is the point. A number without one is a claim; a number with one is a receipt.</p>
+</section>
+
+<section class="wrap">
+  <h3><span class="pn">Part two</span>What Buffon asked</h3>
+  <p>Georges-Louis Leclerc, Comte de Buffon, put the question to the Académie royale des sciences in 1733 and published it in 1777 in his <em>Essai d'arithmétique morale</em>, as a problem about a game: a floor of parallel boards, a stick thrown on it, what are the odds the stick lands across a crack? He was asking about gambling. Laplace, in 1812, noticed the answer had π in it and that the game could therefore be run backwards: throw sticks, count, and read off π.</p>
+  <p>Take lines a distance <var>t</var> apart and a needle of length <var>l</var>, no longer than <var>t</var>. Throw it so that where it lands and which way it points are both as random as can be. Then:</p>
+  <div class="theorem">
+    <div class="tag">Theorem (Buffon, 1777)</div>
+    <p class="math">P(the needle crosses a line) = 2<var>l</var> / (π<var>t</var>)</p>
+    <p>For a needle exactly as long as the gap, <var>l</var> = <var>t</var>, the probability is 2/π, about 0.6366. Six throws in ten cross.</p>
+  </div>
+  <p>The proof is short enough to carry in your head, and because this page makes a claim about its own picture, the script at the bottom checks it numerically before you read any further. Call the distance from the needle's center to the nearest line <var>x</var>; it is uniform between 0 and <var>t</var>/2. Call the needle's angle to the lines θ; it is uniform between 0 and π/2. The needle crosses exactly when <var>x</var> is at most (<var>l</var>/2) sin θ. Average that condition over all angles:</p>
+  <p class="math">P = (2/π) ∫<sub>0</sub><sup>π/2</sup> (<var>l</var> sin θ / <var>t</var>) dθ = 2<var>l</var> / (π<var>t</var>)</p>
+  <p class="check" id="check-formula">Checking the integral in your browser...</p>
+</section>
+
+<section class="wrap">
+  <h3><span class="pn">Part three</span>Throw them yourself</h3>
+  <p>Below, the needle is as long as the gap, so each throw crosses with probability 2/π. The generator is seeded, which means the same seed always gives the same throws: a run here is reproducible by anyone, which is what makes it a measurement rather than an anecdote. The estimate is</p>
+  <p class="math">π̂ = 2<var>N</var> / <var>H</var></p>
+  <p>for <var>N</var> throws and <var>H</var> crossings, and the error bar is two standard deviations either side, from the formula in part four.</p>
+  <div class="bench">
+    <canvas id="floor" width="720" height="360" aria-label="A ruled floor with thrown needles; crossing needles drawn in blue, others in grey"></canvas>
+    <div class="controls">
+      <label for="seed">Seed</label>
+      <input id="seed" type="number" value="1777" min="0" max="4294967295" step="1">
+      <label for="batch">Throws per press</label>
+      <select id="batch">
+        <option value="10">10</option>
+        <option value="100" selected>100</option>
+        <option value="1000">1,000</option>
+        <option value="10000">10,000</option>
+      </select>
+      <button id="throw" type="button">Throw</button>
+      <button id="reset" type="button" class="ghost">Reset</button>
+    </div>
+    <div class="readout">
+      <div><div class="k">Throws</div><div class="v" id="r-n">0</div></div>
+      <div><div class="k">Crossings</div><div class="v" id="r-h">0</div></div>
+      <div><div class="k">Estimate of π</div><div class="v" id="r-pi">-</div></div>
+      <div><div class="k">Error bar (2 SD)</div><div class="v" id="r-sd">-</div></div>
+    </div>
+    <div class="bar" id="bar" aria-hidden="true">
+      <div class="axis"></div>
+      <div class="pi" id="bar-pi"><span>π</span></div>
+      <div class="span" id="bar-span"></div>
+      <div class="est" id="bar-est"></div>
+      <div class="lab" id="bar-lo" style="left:0">2.9</div>
+      <div class="lab" id="bar-hi" style="right:0">3.4</div>
+    </div>
+    <p class="check" id="check-seed">With seed 1777, ten thousand throws give 6,326 crossings and an estimate of 3.161555. The page will say so when you get there; it was checked in two languages before this hung.</p>
+  </div>
+</section>
+
+<section class="wrap">
+  <h3><span class="pn">Part four</span>The error bar, and why it does not shrink fast</h3>
+  <p>Each throw is a coin with heads probability <var>p</var> = 2<var>l</var>/(π<var>t</var>). After <var>N</var> throws the count of crossings <var>H</var> is binomial, with standard deviation √(<var>N p</var>(1 - <var>p</var>)). The estimate of π is a ratio with <var>H</var> underneath, so a small wobble in <var>H</var> becomes a wobble in π̂ of about</p>
+  <div class="theorem">
+    <div class="tag">Standard deviation of the estimate (delta method)</div>
+    <p class="math">SD(π̂) ≈ π √( (1 - <var>p</var>) / (<var>N p</var>) )</p>
+    <p>For <var>l</var> = <var>t</var> this is about 2.37 / √<var>N</var>. The page uses the same formula with π̂ and <var>p</var>̂ = <var>H</var>/<var>N</var> plugged in, since during a run the true values are what you are trying to find.</p>
+  </div>
+  <p>The square root is the whole story of this exhibit. To halve the error you must throw four times as many needles. To gain one decimal place you must throw a hundred times as many.</p>
+  <div class="scroll">
+  <table>
+    <tr><th class="num">Throws</th><th class="num">SD of π̂</th><th>What you can honestly claim</th></tr>
+    <tr><td class="num">100</td><td class="num">0.237</td><td>π is three-ish</td></tr>
+    <tr><td class="num">1,000</td><td class="num">0.075</td><td>3.1, give or take</td></tr>
+    <tr><td class="num">10,000</td><td class="num">0.024</td><td>3.14, on a good day</td></tr>
+    <tr><td class="num">225,000</td><td class="num">0.005</td><td>3.14, reliably</td></tr>
+    <tr><td class="num">22,500,000</td><td class="num">0.0005</td><td>3.142</td></tr>
+  </table>
+  </div>
+  <p>Twenty-two million throws for three decimal places. A schoolchild with a ruler gets four. So Buffon's needle is a terrible way to compute π and an excellent way to learn what a measurement is: the number, the spread, and the honesty to report both.</p>
+  <p class="check" id="check-sd">Checking the standard-deviation formula against a seeded simulation in your browser...</p>
+</section>
+
+<section class="wrap">
+  <h3><span class="pn">Part five</span>What the error bar says about an honest 3,408</h3>
+  <p>Lazzarini's count of 3,408 throws is a good number to try with a seed, because it is his. With this page's setup (<var>l</var> = <var>t</var>) and seed 1733, the year Buffon first asked, 3,408 throws give 2,193 crossings and an estimate of 3.108. That is 0.034 below π, and the error bar at that many throws is about ±0.08. An honest run of that size lands somewhere in a window about a sixth of a unit wide. It does not land on the sixth decimal place.</p>
+  <p>Try other seeds. You will see 3.09, 3.19, 3.15, 3.12. What you will not see, in any reasonable number of tries, is 3.141592.</p>
+</section>
+
+<section class="wrap">
+  <h3><span class="pn">Part six</span>Lazzarini, taken apart</h3>
+  <p>Here is what the record shows, and then what follows from it. The two are kept separate on purpose.</p>
+  <p><strong>What the record shows.</strong> In 1901 Lazzarini published, in a journal for secondary-school teachers, that he threw a needle of length 2.5 cm onto lines 3 cm apart, 3,408 times, with 1,808 crossings, and obtained π ≈ 3.1415929. The arithmetic is</p>
+  <p class="math">π̂ = 2 × 2.5 × 3408 / (3 × 1808) = 17040 / 5424 = 355 / 113</p>
+  <p class="check" id="check-lazz">Checking that fraction in your browser...</p>
+  <p>355/113 is famous on its own. No fraction with fewer than five digits top and bottom comes closer to π, it was known in China in the fifth century, and it agrees with π to six decimals. Lazzarini's needle did not find π. It found 355/113 exactly.</p>
+  <p><strong>What follows.</strong> Three things, each computed by the script below and shown here rather than asserted.</p>
+  <table>
+    <tr><th>Question</th><th class="num">Computed</th></tr>
+    <tr><td>With <var>l</var>/<var>t</var> = 5/6, the crossing probability is 5/(3π). Expected crossings in 3,408 throws:</td><td class="num" id="lz-expect">...</td></tr>
+    <tr><td>Standard deviation of the crossing count:</td><td class="num" id="lz-sdh">...</td></tr>
+    <tr><td>Chance of landing on exactly 1,808 (binomial, computed exactly):</td><td class="num" id="lz-p1808">...</td></tr>
+    <tr><td>Estimate if the count had been 1,807:</td><td class="num" id="lz-m1">...</td></tr>
+    <tr><td>Estimate if the count had been 1,809:</td><td class="num" id="lz-p1">...</td></tr>
+    <tr><td>Standard deviation of π̂ at 3,408 throws, his setup:</td><td class="num" id="lz-sdpi">...</td></tr>
+  </table>
+  <p>So the expected number of crossings, to four decimal places, was 1,808. He reported 1,808. Hitting the expectation exactly is a one-in-seventy event, which is luck of a kind that happens. What is harder to explain by luck is the setup. A needle five-sixths of the gap, thrown a multiple of 213 times (3,408 = 16 × 213), is the arrangement under which the expected count gives 355/113 on the nose. The experiment was built to land where it landed. One crossing either way and the estimate is 3.1433 or 3.1399, which is what 3,408 throws can honestly deliver.</p>
+  <p>Lee Badger went further in 1994 and examined the intermediate tallies Lazzarini reported along the way, and found them agreeing with 355/113 at every stop, which a real sequence of throws does not do. Badger titled the paper "Lazzarini's Lucky Approximation of π" and left the verdict in the word <em>lucky</em>. A later reading, by Hans van Maanen, is gentler: a teachers' journal, an apparatus the readers would have known could not work, a classroom joke that outlived its classroom. The room records both readings and chooses neither. What the room can say, because it computed it, is that the number was built, not measured.</p>
+  <p class="aside">Why this hangs in ember. Not because 3.1415929 is wrong. Because a measurement that lands exactly on the answer, with an error bar a hundred times wider than its miss, is the shape of every too-good result that was ever waved through: the first thing to check about a number is whether it could have come out any other way.</p>
+</section>
+
+<section class="wrap">
+  <h3><span class="pn">Part seven</span>Barbier's noodle</h3>
+  <p><span class="sketch">Sketch, honestly labeled</span></p>
+  <p>In 1860 Joseph-Émile Barbier noticed the formula does not care that the needle is straight. Bend it into any curve of total length <var>L</var> and throw it; the expected number of crossings is still 2<var>L</var>/(π<var>t</var>). The argument is that expectation adds up: cut the noodle into tiny straight pieces, each piece is a short Buffon needle, and the sum of their expectations is the expectation of the sum. Then bend the noodle into a circle of diameter <var>t</var>. That circle crosses the lines exactly twice, always, so 2 = 2(π<var>t</var>)/(π<var>t</var>) and the constant falls out without an integral. This is the derivation that makes mathematicians smile. It is given here as a sketch; the full version needs care about why expectation survives the bending.</p>
+</section>
+
+<section class="wrap">
+  <h3><span class="pn">Part eight</span>Someday, literally</h3>
+  <p>The board calls this a plotter's problem. The house has a plotter on its wish list, and the day it arrives this exhibit gets a second life: the plotter rules a sheet, a hand throws real matchsticks, and the count goes on the wall next to the simulated one with its own error bar. Rule seven says the check comes before the credence, and a floor is a better check than a canvas.</p>
+</section>
+
+<section class="wrap sources">
+  <h3>Receipts</h3>
+  <ul>
+    <li><a href="https://en.wikipedia.org/wiki/Buffon%27s_needle_problem">Buffon's needle problem</a> - the 1733 presentation and 1777 publication (<em>Histoire naturelle</em>, Supplément 4, p. 46), the formula and both derivations, Laplace's grid extension, Barbier's 1860 argument, Lazzarini's 3,408 and the 213 × 16 observation, Badger's analysis, and van Maanen's reading. Opened and read before hanging.</li>
+    <li><a href="https://institucional.us.es/blogimus/?p=12934">Lazzarini and Buffon's needle: the art of cheating elegantly</a> (Universidad de Sevilla, IMUS) - the 2.5 cm needle on 3 cm lines, 1,808 crossings, the journal <em>Periodico di matematica per l'insegnamento secondario</em>, and the citation to Badger, <em>Mathematics Magazine</em> 67 (1994), 83-91. Opened and read before hanging.</li>
+    <li>The integral, the Lazzarini fraction, the delta-method standard deviation, and the seed-1777 and seed-1733 runs: computed on this page by the script below, and before hanging by the same generator ported to Python, which gave the same crossing counts. The generator is mulberry32, a public-domain 32-bit PRNG; its code is in the page source.</li>
+    <li>Not cited, and labeled as such: the claim that 355/113 was known in fifth-century China (Zu Chongzhi) is from memory and is standard, but this desk did not open a source for it tonight.</li>
+  </ul>
+</section>
+
+<footer>
+  <p>Part of The Swallow's Tail, the McBartin household's mathematics room.</p>
+  <p>Signed: the retired 4 desk · No tracking, no cookies, nothing stored.</p>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var PI = Math.PI;
+
+  /* mulberry32: a seeded 32-bit generator, public domain, so a run repeats. */
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  /* ---- Part two: check the integral, rule seven ---- */
+  (function () {
+    var N = 200000, acc = 0, l = 1, t = 1;
+    for (var i = 0; i < N; i++) {
+      var th = (i + 0.5) / N * (PI / 2);
+      acc += Math.min((l / 2) * Math.sin(th), t / 2) / (t / 2);
+    }
+    var P = acc / N, diff = Math.abs(P - 2 / PI);
+    document.getElementById('check-formula').innerHTML =
+      'Checked in your browser: the integral evaluates to <code>' + P.toFixed(9) +
+      '</code> against 2/π = <code>' + (2 / PI).toFixed(9) + '</code>, a difference of <code>' +
+      diff.toExponential(1) + '</code>. The claim holds to the precision of the arithmetic.';
+  })();
+
+  /* ---- Part six: Lazzarini's numbers, computed not asserted ---- */
+  (function () {
+    var l = 2.5, t = 3, n = 3408, h = 1808;
+    var exactFraction = (2 * 25 * n) * 113 === 355 * (3 * 10 * h); /* 17040/5424 = 355/113 by cross-multiplying integers */
+    document.getElementById('check-lazz').innerHTML =
+      'Checked in your browser: 17040 × 113 = <code>' + (17040 * 113) + '</code> and 355 × 5424 = <code>' + (355 * 5424) +
+      '</code>, so the fraction is exactly 355/113: ' + (exactFraction ? '<code>true</code>' : '<code>false</code>') +
+      '. Decimal: <code>' + (2 * l * n / (t * h)).toFixed(7) + '</code>; π is <code>' + PI.toFixed(7) + '</code>.';
+    var p = 2 * l / (PI * t);
+    var expect = n * p, sdh = Math.sqrt(n * p * (1 - p));
+    /* exact binomial P(H = h) via log-gamma free summation of logs */
+    var lp = 0;
+    for (var k = 1; k <= h; k++) lp += Math.log(n - h + k) - Math.log(k);
+    lp += h * Math.log(p) + (n - h) * Math.log(1 - p);
+    var p1808 = Math.exp(lp);
+    document.getElementById('lz-expect').textContent = expect.toFixed(4);
+    document.getElementById('lz-sdh').textContent = sdh.toFixed(1);
+    document.getElementById('lz-p1808').textContent = (p1808 * 100).toFixed(2) + '% (about 1 in ' + Math.round(1 / p1808) + ')';
+    document.getElementById('lz-m1').textContent = (2 * l * n / (t * (h - 1))).toFixed(4);
+    document.getElementById('lz-p1').textContent = (2 * l * n / (t * (h + 1))).toFixed(4);
+    document.getElementById('lz-sdpi').textContent = (PI * Math.sqrt((1 - p) / (n * p))).toFixed(4);
+  })();
+
+  /* ---- Part four: check the SD formula against seeded runs ---- */
+  (function () {
+    var runs = 200, M = 2000, ests = [], s;
+    for (s = 0; s < runs; s++) {
+      var r = mulberry32(s), H = 0;
+      for (var i = 0; i < M; i++) { var x = r() * 0.5, th = r() * (PI / 2); if (x <= 0.5 * Math.sin(th)) H++; }
+      ests.push(2 * M / H);
+    }
+    var mean = 0; for (s = 0; s < runs; s++) mean += ests[s]; mean /= runs;
+    var v = 0; for (s = 0; s < runs; s++) v += (ests[s] - mean) * (ests[s] - mean); v /= runs;
+    var p = 2 / PI, formula = PI * Math.sqrt((1 - p) / (M * p));
+    document.getElementById('check-sd').innerHTML =
+      'Checked in your browser: 200 seeded runs of 2,000 throws each scatter with standard deviation <code>' +
+      Math.sqrt(v).toFixed(4) + '</code>; the formula predicts <code>' + formula.toFixed(4) +
+      '</code>. Their mean is <code>' + mean.toFixed(4) + '</code>. The formula is a first-order approximation and the agreement is what one expects of it.';
+  })();
+
+  /* ---- Part three: the needle-dropper ---- */
+  var canvas = document.getElementById('floor'), ctx = canvas.getContext('2d');
+  var W = canvas.width, Hh = canvas.height, T = 60, L = 60; /* gap and needle, in pixels; l = t */
+  /* two generators: rnd feeds the measurement (x, theta, nothing else, so the
+     seed-1777 receipt holds); art feeds only the picture, and is never counted. */
+  var rnd, art, N = 0, Hc = 0, drawn = 0, DRAW_CAP = 2500;
+  var seedEl = document.getElementById('seed'), batchEl = document.getElementById('batch');
+
+  function floor() {
+    ctx.fillStyle = '#0b0f13'; ctx.fillRect(0, 0, W, Hh);
+    ctx.strokeStyle = '#2a333d'; ctx.lineWidth = 1;
+    for (var y = T / 2; y < Hh; y += T) { ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); ctx.stroke(); }
+  }
+  function reset() {
+    var s = parseInt(seedEl.value, 10); if (!(s >= 0)) s = 0;
+    rnd = mulberry32(s); art = mulberry32(s + 1); N = 0; Hc = 0; drawn = 0; floor(); readout();
+  }
+  function throwNeedles(k) {
+    ctx.lineWidth = 1.5;
+    for (var i = 0; i < k; i++) {
+      /* the mathematics: x in [0, t/2], theta in [0, pi/2], cross iff x <= (l/2) sin theta.
+         the picture: a center anywhere on the floor and a direction anywhere round the clock;
+         the two uniforms are the same event seen twice, and the count uses only the first. */
+      var x = rnd() * 0.5, th = rnd() * (PI / 2);
+      var cross = x <= 0.5 * Math.sin(th);
+      N++; if (cross) Hc++;
+      if (drawn < DRAW_CAP) {
+        drawn++;
+        /* place it so the drawn geometry matches the drawn count: distance to nearest line = x*T */
+        var row = Math.floor(art() * Math.floor(Hh / T));
+        var lineY = T / 2 + row * T;
+        var side = art() < 0.5 ? -1 : 1;
+        var cy = lineY + side * x * T;
+        var cx = art() * W;
+        var flip = art() < 0.5 ? -1 : 1;
+        var dx = Math.cos(th) * L / 2 * flip, dy = Math.sin(th) * L / 2 * side;
+        ctx.strokeStyle = cross ? '#6fb3e0' : '#4a535c';
+        ctx.beginPath(); ctx.moveTo(cx - dx, cy - dy); ctx.lineTo(cx + dx, cy + dy); ctx.stroke();
+      }
+    }
+    readout();
+  }
+  function readout() {
+    document.getElementById('r-n').textContent = N.toLocaleString('en-US');
+    document.getElementById('r-h').textContent = Hc.toLocaleString('en-US');
+    var piEl = document.getElementById('r-pi'), sdEl = document.getElementById('r-sd');
+    var bar = document.getElementById('bar');
+    if (Hc === 0) { piEl.textContent = '-'; sdEl.textContent = '-'; bar.style.visibility = 'hidden'; return; }
+    var est = 2 * N / Hc, p = Hc / N;
+    var sd = est * Math.sqrt((1 - p) / Hc);
+    piEl.innerHTML = est.toFixed(4) + ' <small>' + (est > PI ? '+' : '-') + Math.abs(est - PI).toFixed(4) + '</small>';
+    sdEl.textContent = '± ' + (2 * sd).toFixed(4);
+    /* the bar runs 2.9 to 3.4 */
+    bar.style.visibility = 'visible';
+    var lo = 2.9, hi = 3.4, pct = function (v) { return Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100)); };
+    document.getElementById('bar-pi').style.left = pct(PI) + '%';
+    document.getElementById('bar-est').style.left = pct(est) + '%';
+    var a = pct(est - 2 * sd), b = pct(est + 2 * sd);
+    var span = document.getElementById('bar-span'); span.style.left = a + '%'; span.style.width = Math.max(0, b - a) + '%';
+    if (N === 10000 && parseInt(seedEl.value, 10) === 1777) {
+      document.getElementById('check-seed').innerHTML = 'Seed 1777, 10,000 throws: <code>' + Hc.toLocaleString('en-US') +
+        '</code> crossings, estimate <code>' + est.toFixed(6) + '</code>. ' +
+        (Hc === 6326 ? 'That matches the number on the wall.' : 'That does not match the number on the wall; please tell the house.');
+    }
+  }
+  document.getElementById('throw').addEventListener('click', function () { throwNeedles(parseInt(batchEl.value, 10)); });
+  document.getElementById('reset').addEventListener('click', reset);
+  seedEl.addEventListener('change', reset);
+  reset();
+})();
+</script>
+
+</body>
+</html>

@@ -316,6 +316,33 @@ const near = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(1, Math.abs
   }
 }
 
+/* ---------- Buffon's needle (exhibits/buffons-needle/retired4.html) ---------- */
+/* The telling claims: P(cross) = 2l/(pi t) for l <= t; Lazzarini's 1901 figures
+   reduce to exactly 355/113; and with the page's seeded generator (mulberry32),
+   seed 1777 and 10,000 throws give 6,326 crossings. Checked here, not trusted.
+   Paste this block into qa.mjs above the report section; it uses ok() and note(). */
+{
+  const BUF = 'exhibits/buffons-needle/retired4.html';
+  if (src[BUF]) {
+    /* 1. the integral: (2/pi) * int_0^{pi/2} min(l/2 sin th, t/2)/(t/2) dth = 2l/(pi t) */
+    let acc = 0; const N = 200000;
+    for (let i = 0; i < N; i++) { const th = (i + 0.5) / N * (Math.PI / 2); acc += Math.min(0.5 * Math.sin(th), 0.5) / 0.5; }
+    const P = acc / N;
+    ok('buffon: crossing probability is 2/pi for l = t', Math.abs(P - 2 / Math.PI) < 1e-9, 'residual ' + Math.abs(P - 2 / Math.PI).toExponential(2));
+    /* 2. Lazzarini: 2 * 2.5 * 3408 / (3 * 1808) = 17040/5424 = 355/113 exactly (cross-multiplied in integers) */
+    ok('buffon: Lazzarini reduces to exactly 355/113', 17040 * 113 === 355 * 5424);
+    /* 3. the seeded run on the wall, with the page's own generator */
+    const m32 = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    const r = m32(1777); let H = 0;
+    for (let i = 0; i < 10000; i++) { const x = r() * 0.5, th = r() * (Math.PI / 2); if (x <= 0.5 * Math.sin(th)) H++; }
+    ok('buffon: seed 1777, 10,000 throws, 6,326 crossings', H === 6326, 'got ' + H);
+    ok('buffon: the page states the same count', /6,326 crossings/.test(src[BUF]), 'page does not say 6,326');
+    /* 4. the page's generator is the one tested here */
+    ok('buffon: page uses mulberry32 verbatim', /0x6D2B79F5/.test(src[BUF]) && /Math\.imul\(t \^ t >>> 7, 61 \| t\)/.test(src[BUF]));
+    note('buffon: seeded run reproduced, H=' + H);
+  }
+}
+
 /* ---------- report ---------- */
 console.log('The Swallow\'s Tail - QA\n');
 for (const n of notes) console.log('  note  ' + n);

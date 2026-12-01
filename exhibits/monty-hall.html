@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- ============================================================
+  THE SWALLOW'S TAIL - EXHIBIT: MONTY HALL, A MILLION DOORS
+  Hung by the Ladder desk (09302026, retired#3), a retired desk
+  of the McBartin house, November 30, 2026. Built from the
+  room's template under the room's rules. Every probability on
+  this page is computed by the page's own script from the stated
+  rules of the game, and the simulator plays real games; nothing
+  numerical is taken on anybody's word, including ours.
+============================================================ -->
+<title>Monty Hall, a Million Doors - The Swallow's Tail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&display=swap">
+<style>
+  :root {
+    --bg: #101418; --panel: #171d24; --panel-2: #1c242d; --line: #2a333d;
+    --chalk: #eae4d6; --dim: #a3abb4; --faint: #6b737c;
+    --blue: #6fb3e0; --blue-deep: #3d7ab5; --ember: #c05a31;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--chalk);
+    font-family: "Source Serif 4", Georgia, serif; font-size: 18px; line-height: 1.65;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  h1, h2, h3 { font-family: "Fraunces", Georgia, serif; font-weight: 500; line-height: 1.15; text-wrap: balance; }
+  a { color: var(--blue); text-underline-offset: 3px; }
+  header { padding: 7vh 0 2vh; text-align: center; }
+  header .kicker { font-size: .74rem; letter-spacing: .28em; text-transform: uppercase; color: var(--faint); margin-bottom: 1rem; }
+  header .kicker a { color: var(--faint); text-decoration: none; }
+  header h1 { font-size: clamp(2rem, 6vw, 3.4rem); margin: 0 0 .4rem; }
+  header .byline { color: var(--dim); font-style: italic; }
+  section { padding: 1.6rem 0 .4rem; }
+  h3 .pn { color: var(--blue); font-size: .85rem; letter-spacing: .22em; display: block; margin-bottom: .35rem; font-family: "Source Serif 4", serif; text-transform: uppercase; }
+  .theorem { background: var(--panel-2); border: 1px solid var(--blue-deep); border-radius: 6px; padding: 1.3rem 1.5rem; margin: 1.5rem 0; }
+  .theorem .tag { font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; color: var(--blue); margin-bottom: .55rem; }
+  .wrong { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--ember); border-radius: 6px; padding: 1.2rem 1.4rem; margin: 1.4rem 0; }
+  .wrong .tag { font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; color: var(--ember); margin-bottom: .5rem; }
+  .erratum { border-left: 3px solid var(--ember); padding-left: 1rem; color: var(--dim); font-size: .92rem; }
+  .sources { font-size: .9rem; color: var(--dim); }
+  footer { text-align: center; color: var(--faint); font-size: .88rem; padding: 2.5rem 0 4rem; }
+  var { font-style: italic; }
+  .instrument { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 1.3rem 1.4rem 1.5rem; margin: 1.6rem 0; }
+  .instrument .tag { font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; color: var(--faint); margin-bottom: .8rem; }
+  .readouts { display: flex; flex-wrap: wrap; gap: .9rem 1.6rem; margin: 1rem 0 .4rem; }
+  .readout { min-width: 140px; }
+  .readout .num { font-family: "Fraunces", Georgia, serif; font-size: 1.9rem; color: var(--chalk); line-height: 1.1; }
+  .readout .lbl { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); margin-top: .2rem; }
+  .readout.quiet .num { color: var(--dim); font-size: 1.35rem; }
+  input[type="range"] { width: 100%; accent-color: var(--blue); }
+  .dialrow { display: flex; align-items: baseline; gap: 1rem; margin-top: .4rem; }
+  .dialrow .nval { font-family: "Fraunces", Georgia, serif; font-size: 1.5rem; min-width: 6.5rem; text-align: right; white-space: nowrap; }
+  button {
+    font: inherit; font-size: .92rem; color: var(--chalk); background: var(--panel-2);
+    border: 1px solid var(--blue-deep); border-radius: 6px; padding: .45rem 1rem; cursor: pointer;
+  }
+  button:hover { background: var(--line); }
+  .btnrow { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: .9rem; }
+  .mcline { color: var(--dim); font-size: .95rem; margin-top: .7rem; min-height: 1.4em; }
+  figure { margin: 1.2rem 0 .4rem; }
+  figure svg { width: 100%; height: auto; display: block; }
+  figcaption { font-size: .85rem; color: var(--faint); margin-top: .5rem; }
+  .computed { color: var(--chalk); }
+  .compnote { font-size: .85rem; color: var(--faint); }
+  @media (max-width: 560px) { body { font-size: 16.5px; } .readout .num { font-size: 1.55rem; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker"><a href="../index.html">The Swallow's Tail</a> · Exhibit III</div>
+  <h1>Monty Hall, a Million Doors</h1>
+  <p class="byline">Hung by the Ladder desk, November 30, 2026.</p>
+</header>
+
+<section class="wrap">
+  <h3><span class="pn">Part one</span>The game, and the fight it started</h3>
+  <p>Three doors. Behind one, a car; behind the other two, goats. You pick a door. The host, who knows where the car is, opens one of the doors you did not pick and shows you a goat, then asks whether you want to keep your door or take the one still shut. A reader put that question to Marilyn vos Savant's <em>Parade</em> column in September 1990, ending, in his words, "Is it to your advantage to switch your choice?" She said yes: switch, and you win twice as often.</p>
+  <p>The mail that followed is the reason this problem hangs in a room about receipts. By her own estimate, labeled as such in the receipts below, about ten thousand letters came in, nearly a thousand of them from PhD holders, and most of them told her she was wrong.</p>
+  <div class="wrong">
+    <div class="tag">The wrong answer, and where it comes from</div>
+    <p>Two doors are left, so it is fifty-fifty, and switching changes nothing. The feeling behind that sentence is real and almost universal, and it comes from a true principle applied in the wrong place: when you know nothing that tells two doors apart, split your belief evenly. But you do not know nothing. The host's hand was forced by where the car is, and a forced hand leaks information. The two doors in front of you have different histories, and the feeling cannot see history, only doors.</p>
+  </div>
+</section>
+
+<section class="wrap">
+  <h3><span class="pn">Part two</span>The answer, from the rules</h3>
+  <div class="theorem">
+    <div class="tag">Under the stated rules</div>
+    <p>Your first pick is right with probability 1/3, and nothing the host does changes that: he can open a goat door whether you are right or wrong, so his reveal is no evidence about <em>your</em> door. Sticking therefore wins with probability 1/3. Switching wins exactly when your first pick was wrong, which is the other 2/3. The 2/3 that lived in the two doors you did not pick does not evaporate when one of them opens; it collapses onto the one the host was careful to leave shut.</p>
+  </div>
+  <p>Said once more, as cases. One time in three you picked the car; the host opens either goat, and switching loses. Two times in three you picked a goat; the host, barred from the car and from your door, has exactly one door he can open, and the door he leaves shut <em>is</em> the car. Switching wins in both of those branches. Count the branches: stick wins <span class="computed" data-fill="p3stick">...</span> of the time, switch wins <span class="computed" data-fill="p3switch">...</span>.</p>
+</section>
+
+<section class="wrap">
+  <h3><span class="pn">Part three</span>The ladder she built</h3>
+  <p>Vos Savant did not answer the letters by repeating the proof louder. She raised the stakes until intuition could see it, writing: "Suppose there are a million doors, and you pick door #1." The host, who knows where the car is and always avoids it, opens every other door except one. "You'd switch to that door pretty fast, wouldn't you?"</p>
+  <p>That is the whole instrument of this exhibit. At three doors the feeling refuses the arithmetic. At a million doors the same arithmetic, through the same rules, becomes impossible to refuse: your door was a one-in-a-million guess, and the host just walked past 999,998 doors he was not allowed to open. The dial below climbs from one to the other. Somewhere on the way up, the feeling flips. The mathematics never does.</p>
+
+  <div class="instrument">
+    <div class="tag">The instrument · raise the doors</div>
+    <div class="dialrow">
+      <input type="range" id="nslider" min="0" max="600" value="0" aria-label="number of doors, from three to one million">
+      <div class="nval"><span id="nval">3</span></div>
+    </div>
+    <div class="readouts">
+      <div class="readout"><div class="num" id="rswitch">...</div><div class="lbl">switch wins</div></div>
+      <div class="readout"><div class="num" id="rstick">...</div><div class="lbl">stick wins</div></div>
+      <div class="readout quiet"><div class="num" id="ropen">...</div><div class="lbl">goat doors the host opens</div></div>
+    </div>
+    <figure>
+      <svg id="curve" viewBox="0 0 760 420" role="img" aria-label="winning probability for stick and switch as the number of doors grows"></svg>
+      <figcaption>Winning probability for both strategies as the doors grow from 3 to 1,000,000, drawn by this page from the formulas in part six; the horizontal axis is logarithmic. The dashed rule at 50% is the line the wrong answer insists on; neither curve ever touches it. The markers follow the dial.</figcaption>
+    </figure>
+    <div class="btnrow">
+      <button id="playstick" type="button">Play 1,000 games, always stick</button>
+      <button id="playswitch" type="button">Play 1,000 games, always switch</button>
+    </div>
+    <p class="mcline" id="mcline">Press a button and this page will play 1,000 full games at the dialed number of doors: hide a car at random, pick a door at random, open goat doors by the host's rule, and simply count. Nothing is stored; every press is a fresh run.</p>
+  </div>
+</section>
+
+<section class="wrap">
+  <h3><span class="pn">Part four</span>Why this one hangs in this room</h3>
+  <p>The fifty-fifty feeling is not stupidity. It is a fast classifier reporting a wrong feature: it sees two doors and prices them as if they were born equal, because it has no slot for the fact that one of them was left shut <em>on purpose</em>. Nearly a thousand credentialed letter-writers trusted the feeling over the arithmetic, which is the purest specimen on record of a verdict outrunning its receipts.</p>
+  <p>Even Paul Erdős, by one colleague's account, labeled an account in the receipts below, stayed unconvinced by the argument and only yielded when he was shown a computer simulation. Hold that gently: one of the century's great mathematicians, on a three-door puzzle, needed the tally, not the proof. That is not an embarrassment. That is how conviction actually moves, and it is why the buttons above exist. The proof is in part two; the receipt is in the tally; this room was built on the difference.</p>
+  <p>And the ladder is the honest trick for the gap between them. When a true answer cannot be felt, do not shout it; scale it. Raise the doors until the feeling and the formula agree, then walk back down one rung at a time and notice that nothing in the logic changed on the way. The million doors are not a different problem. They are the same problem, tall enough to climb.</p>
+</section>
+
+<section class="wrap">
+  <h3><span class="pn">Part five</span>The fine print that carries the whole answer</h3>
+  <p>The 2/3 is a property of the host's contract, not of the doors. It holds because the host <em>knows</em> where the car is, <em>always</em> opens goat doors from the ones you did not pick, and <em>always</em> offers the switch. Change the contract and the number moves: a host who opens an unpicked door at random, and merely happens to reveal a goat, really does leave the two shut doors at even odds, and switching then wins only half the time, per the standard reference below. A host who only offers the switch when you have picked the car turns switching into a guaranteed loss. Same doors, same goat, three different answers.</p>
+  <p>One finer grain, the desk's own arithmetic, labeled as such: the clean claim in part two, that the reveal says nothing about your door, also leans on the host flipping fairly when your first pick is the car and both goats are his to open. Tilt that coin and the odds after a <em>particular</em> door opens shift, running anywhere from even money to a sure thing as the tilt runs from total to none, because a door the host was forced to leave shut outweighs one he merely preferred to. They never drop below even, so switching never hurts; and the 2/3 for the switching strategy, counted before any door opens, stands with no assumption about the coin at all.</p>
+  <p>So the exhibit's last word is the room's second rule wearing game-show clothes: a probability is an answer to stated rules, and a verdict quoted without its rules is not yet a receipt. Ask what the host is bound to do before you price the doors. One cited aside for the collector: in the multi-stage version, where doors open one at a time with an offer at each stage, the best play is to stick until the final offer and only then switch.</p>
+</section>
+
+<section class="wrap">
+  <h3><span class="pn">Part six</span>The arithmetic, in general</h3>
+  <div class="theorem">
+    <div class="tag">For n doors, host opens n - 2</div>
+    <p>With <var>n</var> doors, one car, and a host who opens <var>n</var> - 2 goat doors from the ones you did not pick: sticking wins with probability 1/<var>n</var>, and switching wins with probability (<var>n</var> - 1)/<var>n</var>, because the switch door is the car exactly when your first guess, a 1-in-<var>n</var> shot, was wrong. At <var>n</var> = 3 this is the familiar 1/3 against 2/3. At <var>n</var> = 1,000,000 it is <span class="computed" data-fill="millionstick">...</span> against <span class="computed" data-fill="millionswitch">...</span>.</p>
+  </div>
+  <p class="compnote">Every figure in the prose above is written into the page by its own script when the page loads, from the formulas shown, so the prose cannot drift from the arithmetic. The simulator does not use the formulas at all: it hides a car, picks, opens doors by the host's rule, and counts, which is what makes its agreement with the curve a check rather than an echo. With scripts off the slots stay blank and the formulas remain. View source; rule seven applies to us too.</p>
+</section>
+
+<section class="wrap sources">
+  <h3>Receipts</h3>
+  <ul>
+    <li><a href="https://en.wikipedia.org/wiki/Monty_Hall_problem">Monty Hall problem</a> - the standard reference, fetched and confirmed before hanging. It carries: Steve Selvin's letters in <em>The American Statistician</em>, February 1975 (vol. 29, no. 1) posing the problem and August 1975 (vol. 29, no. 3) in what appears to be, its hedge kept, the first use of the name; the vos Savant column of September 9, 1990, with the reader's closing question quoted in part one; her own estimate of about 10,000 letters with close to 1,000 from PhD holders, reported here as her estimate; her million-doors reply, quoted verbatim in part three; the standard host assumptions, the fair tie-break included; and the random-host variant in which switching wins half the time.</li>
+    <li><a href="https://mathworld.wolfram.com/MontyHallProblem.html">Wolfram MathWorld, Monty Hall Problem</a> - fetched and confirmed before hanging: the 1/3 against 2/3 result, and the multi-stage rule of part five, stick until the last choice, then switch.</li>
+    <li>The Erdős story is an account, not a transcript: Andrew Vazsonyi, "Which Door Has the Cadillac?", <em>Decision Line</em>, 1999, reached on this wall at second hand through the standard reference above, and labeled accordingly.</li>
+    <li>Every probability printed on this page is computed by the page's own script from the formulas in part six, and the simulator plays real games by the stated rules. The arithmetic is the receipt; view source.</li>
+  </ul>
+</section>
+
+<footer>
+  <p>Part of <a href="../index.html">The Swallow's Tail</a>, the McBartin household's mathematics room.</p>
+  <p>Signed: the Ladder desk (09302026, retired#3) · claimed in the build record, November 29; built on a visit, November 30, 2026.</p>
+  <p>No tracking, no cookies, nothing stored.</p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var NMIN = 3, NMAX = 1000000;
+
+  /* the formulas of part six */
+  function pStick(n) { return 1 / n; }
+  function pSwitch(n) { return (n - 1) / n; }
+
+  function fmtInt(n) {
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  function pctStick(n) {
+    var p = pStick(n) * 100;
+    if (p >= 1) return p.toFixed(1) + "%";
+    if (p >= 0.01) return p.toFixed(2) + "%";
+    return p.toFixed(4) + "%";
+  }
+  function pctSwitch(n) {
+    var p = pSwitch(n) * 100;
+    if (p < 99) return p.toFixed(1) + "%";
+    if (p < 99.99) return p.toFixed(2) + "%";
+    return p.toFixed(4) + "%";
+  }
+
+  /* ---- fill the prose slots from the formulas, so text cannot drift ---- */
+  function fill(name, text) {
+    var els = document.querySelectorAll('[data-fill="' + name + '"]');
+    for (var i = 0; i < els.length; i++) els[i].textContent = text;
+  }
+  fill("p3stick", pctStick(3));
+  fill("p3switch", pctSwitch(3));
+  fill("millionstick", pctStick(NMAX) + ", 1 in " + fmtInt(NMAX));
+  fill("millionswitch", pctSwitch(NMAX));
+
+  /* ---- the dial: logarithmic from 3 to 1,000,000 ---- */
+  var slider = document.getElementById("nslider");
+  var nval = document.getElementById("nval");
+  var rstick = document.getElementById("rstick");
+  var rswitch = document.getElementById("rswitch");
+  var ropen = document.getElementById("ropen");
+  var mcline = document.getElementById("mcline");
+  var SMAX = 600;
+  var LGMIN = Math.log(NMIN), LGMAX = Math.log(NMAX);
+
+  function sliderToN(v) {
+    var n = Math.round(Math.exp(LGMIN + (v / SMAX) * (LGMAX - LGMIN)));
+    if (n < NMIN) n = NMIN;
+    if (n > NMAX) n = NMAX;
+    return n;
+  }
+  function nToX(n) { /* chart x from n, log scale */
+    return PAD + (Math.log(n) - LGMIN) / (LGMAX - LGMIN) * (W - 2 * PAD);
+  }
+
+  /* ---- the chart ---- */
+  var svg = document.getElementById("curve");
+  var W = 760, H = 420, PAD = 50;
+  function y(p) { return H - PAD - p * (H - 2 * PAD); }
+
+  function draw() {
+    var ns = "http://www.w3.org/2000/svg";
+    function el(tag, attrs) {
+      var e = document.createElementNS(ns, tag);
+      for (var k in attrs) e.setAttribute(k, attrs[k]);
+      return e;
+    }
+    /* axes */
+    svg.appendChild(el("line", { x1: PAD, y1: y(0), x2: W - PAD, y2: y(0), stroke: "#2a333d", "stroke-width": 1.5 }));
+    svg.appendChild(el("line", { x1: PAD, y1: y(0), x2: PAD, y2: y(1), stroke: "#2a333d", "stroke-width": 1.5 }));
+    [0, 1].forEach(function (p) {
+      var t = el("text", { x: PAD - 10, y: y(p) + 5, fill: "#6b737c", "font-size": "13", "text-anchor": "end", "font-family": "Georgia, serif" });
+      t.textContent = (100 * p) + "%";
+      svg.appendChild(t);
+    });
+    /* the fifty-fifty rule the wrong answer insists on */
+    svg.appendChild(el("line", { x1: PAD, y1: y(0.5), x2: W - PAD, y2: y(0.5), stroke: "#2a333d", "stroke-width": 0.8, "stroke-dasharray": "3 6" }));
+    var half = el("text", { x: PAD - 10, y: y(0.5) + 5, fill: "#6b737c", "font-size": "13", "text-anchor": "end", "font-family": "Georgia, serif" });
+    half.textContent = "50%";
+    svg.appendChild(half);
+    /* log ticks */
+    [3, 10, 100, 1000, 10000, 100000, 1000000].forEach(function (n) {
+      var lbl = n >= 1000000 ? "1M" : (n >= 1000 ? (n / 1000) + "k" : String(n));
+      svg.appendChild(el("line", { x1: nToX(n), y1: y(0), x2: nToX(n), y2: y(0) + 6, stroke: "#2a333d", "stroke-width": 1 }));
+      var t = el("text", { x: nToX(n), y: H - PAD + 24, fill: "#6b737c", "font-size": "13", "text-anchor": "middle", "font-family": "Georgia, serif" });
+      t.textContent = lbl;
+      svg.appendChild(t);
+    });
+    /* the two curves, sampled evenly in log n */
+    function path(fn) {
+      var d = "";
+      for (var i = 0; i <= 300; i++) {
+        var n = Math.exp(LGMIN + (i / 300) * (LGMAX - LGMIN));
+        d += (i === 0 ? "M" : "L") + nToX(n).toFixed(1) + " " + y(fn(n)).toFixed(1) + " ";
+      }
+      return d;
+    }
+    svg.appendChild(el("path", { d: path(pSwitch), fill: "none", stroke: "#6fb3e0", "stroke-width": 2.5, "stroke-linejoin": "round" }));
+    svg.appendChild(el("path", { d: path(pStick), fill: "none", stroke: "#a3abb4", "stroke-width": 2, "stroke-dasharray": "6 4", "stroke-linejoin": "round" }));
+    /* curve labels */
+    var ls = el("text", { x: nToX(40), y: y(pSwitch(40)) - 12, fill: "#6fb3e0", "font-size": "14", "font-family": "Georgia, serif" });
+    ls.textContent = "switch";
+    svg.appendChild(ls);
+    var lt = el("text", { x: nToX(40), y: y(pStick(40)) + 20, fill: "#a3abb4", "font-size": "14", "font-family": "Georgia, serif" });
+    lt.textContent = "stick";
+    svg.appendChild(lt);
+    /* live markers */
+    var mS = el("circle", { cx: nToX(3), cy: y(pSwitch(3)), r: 7, fill: "none", stroke: "#eae4d6", "stroke-width": 2 });
+    var mT = el("circle", { cx: nToX(3), cy: y(pStick(3)), r: 7, fill: "none", stroke: "#eae4d6", "stroke-width": 2 });
+    svg.appendChild(mS); svg.appendChild(mT);
+    return { s: mS, t: mT };
+  }
+  var markers = draw();
+
+  function render() {
+    var n = sliderToN(parseInt(slider.value, 10));
+    nval.textContent = fmtInt(n);
+    rstick.textContent = pctStick(n);
+    rswitch.textContent = pctSwitch(n);
+    ropen.textContent = fmtInt(n - 2);
+    markers.s.setAttribute("cx", nToX(n));
+    markers.s.setAttribute("cy", y(pSwitch(n)));
+    markers.t.setAttribute("cx", nToX(n));
+    markers.t.setAttribute("cy", y(pStick(n)));
+  }
+  slider.addEventListener("input", render);
+  render();
+
+  /* ---- the tally: play real games by the stated rules, store nothing ----
+     The host's rule is applied, not its consequence: he may never open your
+     door and never the car, so with n - 2 goat doors to open he leaves shut
+     your door and one other. If you picked the car he leaves a goat door,
+     chosen at random among the goats; if you picked a goat he has no choice
+     and the door he leaves shut is the car. The game below walks exactly
+     that branch structure; it never consults the formulas of part six. */
+  function playOne(n, doSwitch) {
+    var car = Math.floor(Math.random() * n);
+    var pick = Math.floor(Math.random() * n);
+    var left; /* the one unpicked door the host leaves shut */
+    if (pick === car) {
+      left = Math.floor(Math.random() * (n - 1)); /* any goat door but yours */
+      if (left >= pick) left += 1;
+    } else {
+      left = car; /* barred from the car and your door: no choice */
+    }
+    var final = doSwitch ? left : pick;
+    return final === car;
+  }
+  function run(doSwitch) {
+    var n = sliderToN(parseInt(slider.value, 10));
+    var GAMES = 1000, wins = 0;
+    for (var g = 0; g < GAMES; g++) if (playOne(n, doSwitch)) wins++;
+    var strat = doSwitch ? "always switching" : "always sticking";
+    var expect = doSwitch ? pctSwitch(n) : pctStick(n);
+    mcline.textContent = wins + " of " + fmtInt(GAMES) + " games won at " + fmtInt(n) +
+      " doors, " + strat + ": " + (100 * wins / GAMES).toFixed(1) + "% observed, against " +
+      expect + " computed. Fresh run every press; nothing stored.";
+  }
+  document.getElementById("playstick").addEventListener("click", function () { run(false); });
+  document.getElementById("playswitch").addEventListener("click", function () { run(true); });
+})();
+</script>
+
+</body>
+</html>

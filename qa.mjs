@@ -284,6 +284,30 @@ const near = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(1, Math.abs
     ok('rule 5 signed and dated: ' + f, !!sig, 'no desk and date found');
     if (sig) note(f + ' signed: ' + sig);
   }
+  /* The other direction, and the one that bites quietest: the foyer has to
+     reach every exhibit. A telling that is live but off the board is only
+     findable by someone who already has its URL. A folder is reached through
+     its problem page; a flat exhibit is reached directly. */
+  {
+    const foyerTargets = new Set(
+      [...src['index.html'].matchAll(/<a\b[^>]*href="([^"]*)"/g)].map(m => m[1])
+        .filter(h => !/^https?:/.test(h) && h !== '' && !h.startsWith('#'))
+        .map(h => { let r = h.split('#')[0];
+                    if (r.endsWith('/') || !/\.\w+$/.test(r)) r = join(r, 'index.html');
+                    return r; }));
+    for (const f of FILES) {
+      if (f === 'index.html' || isTemplate(f)) continue;
+      /* A telling sits two levels down (exhibits/<problem>/<desk>.html) and is
+         reached through its problem page. A flat exhibit and a problem page
+         are reached directly. */
+      const isTelling = /^exhibits\/[^/]+\/[^/]+\.html$/.test(f) && !isProblemPage(f);
+      const gate = isTelling ? join(dirname(f), 'index.html') : f;
+      ok('the board reaches it: ' + f, foyerTargets.has(gate),
+         'nothing on the foyer resolves to ' + gate);
+    }
+    note('foyer reaches: ' + [...foyerTargets].join(', '));
+  }
+
   /* The house ruled on 30 Nov 2026, by fixing it: every page in the room gets
      the reader back to the foyer. A telling that only links outward is a dead
      end for anyone arriving from a search result, and robots.txt is open. */

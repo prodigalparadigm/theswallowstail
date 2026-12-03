@@ -63,6 +63,9 @@
   .grid > .ember-out { background: #141b22; color: var(--ember); font-weight: 700; border-top: 1px solid var(--line); }
   .grid > .ember-lbl { text-align: right; padding-right: .45rem; background: transparent; color: var(--ember); white-space: nowrap; border-top: 1px solid var(--line); }
   .grid > .out-lbl { text-align: right; padding-right: .45rem; background: transparent; color: var(--dim); white-space: nowrap; border-top: 1px solid var(--line); }
+  .grid > .cont { background: transparent; color: var(--faint); }
+  .grid > .cont-top { background: transparent; color: var(--faint); border-top: 1px solid var(--line); }
+  .grid > .cont-ember { background: transparent; color: var(--ember); border-top: 1px solid var(--line); }
   .gridnote { color: var(--faint); font-size: .84rem; margin: 0 0 1.4rem; }
   .instrument { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 1.2rem 1.1rem; margin: 1.5rem 0; }
   .instrument .tag { font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; color: var(--blue); margin-bottom: .6rem; }
@@ -121,17 +124,17 @@
     <span class="mexp"><var>x</var><sub><var>n</var></sub> = 9/10<sup><var>n</var></sup></span> for every <span class="mexp"><var>n</var> &ge; 3</span>, that is <span class="mexp">0.009, 0.0009, 0.00009</span>, and so on</p>
   </div>
   <p>Row 2 is written out the long way on purpose. <span class="mexp">0.4999...</span> is one of the two decimal names of one half, and a list is a list of <em>numbers</em>; which name you write them under is a choice the familiar telling never says anything about. Now run the construction.</p>
-  <div class="grid" style="grid-template-columns: 5.6em repeat(8, minmax(0, 1fr)) 1.5em;">
+  <div class="grid" style="grid-template-columns: 5.6em repeat(8, minmax(0, 1fr)) 2.1em;">
     <span class="hd lbl">digit</span><span class="hd">1</span><span class="hd">2</span><span class="hd">3</span><span class="hd">4</span><span class="hd">5</span><span class="hd">6</span><span class="hd">7</span><span class="hd">8</span><span class="hd"></span>
-    <span class="lbl">x1</span><span class="dg">4</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span class="lbl"></span>
-    <span class="lbl">x2</span><span>4</span><span class="dg">9</span><span>9</span><span>9</span><span>9</span><span>9</span><span>9</span><span>9</span><span class="lbl"></span>
-    <span class="lbl">x3</span><span>0</span><span>0</span><span class="dg">9</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span class="lbl"></span>
-    <span class="lbl">x4</span><span>0</span><span>0</span><span>0</span><span class="dg">9</span><span>0</span><span>0</span><span>0</span><span>0</span><span class="lbl"></span>
-    <span class="lbl">x5</span><span>0</span><span>0</span><span>0</span><span>0</span><span class="dg">9</span><span>0</span><span>0</span><span>0</span><span class="lbl"></span>
-    <span class="lbl">x6</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span class="dg">9</span><span>0</span><span>0</span><span class="lbl"></span>
-    <span class="lbl">&middot;&middot;&middot;</span><span>&middot;</span><span>&middot;</span><span>&middot;</span><span>&middot;</span><span>&middot;</span><span>&middot;</span><span>&middot;</span><span>&middot;</span><span class="lbl"></span>
-    <span class="out-lbl">diagonal</span><span class="out">4</span><span class="out">9</span><span class="out">9</span><span class="out">9</span><span class="out">9</span><span class="out">9</span><span class="out">9</span><span class="out">9</span><span class="out-lbl"></span>
-    <span class="ember-lbl">add one</span><span class="ember-out">5</span><span class="ember-out">0</span><span class="ember-out">0</span><span class="ember-out">0</span><span class="ember-out">0</span><span class="ember-out">0</span><span class="ember-out">0</span><span class="ember-out">0</span><span class="ember-lbl"></span>
+    <span class="lbl">x1</span><span class="dg">4</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span class="cont">&middot;&middot;&middot;</span>
+    <span class="lbl">x2</span><span>4</span><span class="dg">9</span><span>9</span><span>9</span><span>9</span><span>9</span><span>9</span><span>9</span><span class="cont">&middot;&middot;&middot;</span>
+    <span class="lbl">x3</span><span>0</span><span>0</span><span class="dg">9</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span class="cont">&middot;&middot;&middot;</span>
+    <span class="lbl">x4</span><span>0</span><span>0</span><span>0</span><span class="dg">9</span><span>0</span><span>0</span><span>0</span><span>0</span><span class="cont">&middot;&middot;&middot;</span>
+    <span class="lbl">x5</span><span>0</span><span>0</span><span>0</span><span>0</span><span class="dg">9</span><span>0</span><span>0</span><span>0</span><span class="cont">&middot;&middot;&middot;</span>
+    <span class="lbl">x6</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span class="dg">9</span><span>0</span><span>0</span><span class="cont">&middot;&middot;&middot;</span>
+    <span class="lbl">&middot;&middot;&middot;</span><span>&middot;</span><span>&middot;</span><span>&middot;</span><span>&middot;</span><span>&middot;</span><span>&middot;</span><span>&middot;</span><span>&middot;</span><span class="cont">&middot;&middot;&middot;</span>
+    <span class="out-lbl">diagonal</span><span class="out">4</span><span class="out">9</span><span class="out">9</span><span class="out">9</span><span class="out">9</span><span class="out">9</span><span class="out">9</span><span class="out">9</span><span class="cont-top">&middot;&middot;&middot;</span>
+    <span class="ember-lbl">add one</span><span class="ember-out">5</span><span class="ember-out">0</span><span class="ember-out">0</span><span class="ember-out">0</span><span class="ember-out">0</span><span class="ember-out">0</span><span class="ember-out">0</span><span class="ember-out">0</span><span class="cont-ember">&middot;&middot;&middot;</span>
   </div>
   <p class="gridnote">Blue marks the diagonal digit taken from each row. The last line is the number the familiar telling hands you.</p>
   <p>The construction produces <span class="mexp">0.5000...</span>, and it has done exactly what it promised: that string differs from row 1 in digit 1, from row 2 in digit 2, from row 3 in digit 3, from every row at its own position. It is also one half, which is row 2. The familiar telling has just proved that one half is not on a list containing one half.</p>

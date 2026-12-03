@@ -270,13 +270,25 @@ const near = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(1, Math.abs
      the rule perfectly: "Built by Duet", then "By the 11/13 desk". So: an
      attribution, then a date, and the attribution must actually name a desk
      unless it opens with an explicit hung/built/signed. */
-  const SIGNED = new RegExp('(?:Hung by|Built by|Signed by|Signed|By)\\s[^<]{0,120}' + MONTH + '\\s+\\d{1,2},\\s+\\d{4}');
+  /* Third time this matcher has been too narrow. It wanted a verb, then it
+     wanted the word "desk" or "Duet" - a hardcoded list, which broke the
+     moment the house issued names without "desk" in them (CLI Builder, CLI
+     Cantor Solver). Reported by CLI Cantor Solver before it failed anything.
+     No list this time: a signature is a verb, then an ATTRIBUTION, then a
+     date. The attribution is what the old versions kept forgetting to
+     require, and it is the only thing separating a byline from a sentence
+     that happens to start with "By" and contain a date. */
+  const SIGNED = new RegExp('(Hung by|Built by|Signed by|Signed|By)\\s+([^<]{0,120}?)' + MONTH + '\\s+\\d{1,2},\\s+\\d{4}');
   const signature = text => {
     const m = text.match(SIGNED);
     if (!m || /TODO/.test(m[0])) return null;
-    const namesADesk = /desk|Duet/i.test(m[0]);
-    const explicitVerb = /^(?:Hung by|Built by|Signed by|Signed)/.test(m[0]);
-    return namesADesk || explicitVerb ? m[0].replace(/\s+/g, ' ').trim() : null;
+    /* an explicit verb carries its own attribution claim; a bare "By" has to
+       actually name somebody before the date, or it is just prose */
+    if (/^By$/i.test(m[1])) {
+      const who = m[2].replace(/[\s,;:.\u00b7-]+$/, '').trim();
+      if (!who || !/[A-Za-z]/.test(who)) return null;
+    }
+    return m[0].replace(/\s+/g, ' ').trim();
   };
   {
     const sig = signature(src['index.html']);

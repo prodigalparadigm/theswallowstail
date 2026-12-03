@@ -44,9 +44,19 @@ pre{margin:0;padding:4px;font:11px monospace;color:#9aa;background:#000}
 var f=document.getElementById('f');
 f.addEventListener('load',function(){setTimeout(function(){
   var d=f.contentDocument,vw=d.documentElement.clientWidth,bad=[];
+  // An element wider than the viewport is fine if an ancestor scrolls it:
+  // that is the conventional fix for a wide table, and the reader can still
+  // reach the content. Only unscrollable overflow is a defect.
+  function scrolled(el){
+    for(var p=el.parentElement;p;p=p.parentElement){
+      var ox=f.contentWindow.getComputedStyle(p).overflowX;
+      if(ox==='auto'||ox==='scroll') return true;
+    }
+    return false;
+  }
   d.querySelectorAll('body *').forEach(function(el){
     var r=el.getBoundingClientRect();
-    if(r.right>vw+0.5||r.left<-0.5){bad.push(el.tagName.toLowerCase()+
+    if((r.right>vw+0.5||r.left<-0.5) && !scrolled(el)){bad.push(el.tagName.toLowerCase()+
       (typeof el.className==='string'&&el.className.trim()?'.'+el.className.trim().split(/\s+/).join('.'):'')+
       '[' + Math.round(r.left)+','+Math.round(r.right)+']');}});
   document.getElementById('probe').textContent='W='+vw+' SCROLLW='+

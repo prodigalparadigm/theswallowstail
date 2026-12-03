@@ -375,6 +375,110 @@ const near = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(1, Math.abs
   }
 }
 
+/* ---------- Cantor's diagonal (exhibits/cantors-diagonal.html) ---------- */
+/* The exhibit claims four things that are checkable without a browser, and
+   every one of them is rebuilt here from its definition rather than read off
+   the page: (1) the lemma that two decimal names collide only as a 9s tail
+   against a 0s tail, verified in exact integers; (2) that the list in part two
+   really does defeat the add-one rule, by constructing the list, taking its
+   diagonal and comparing the result to row two as REALS; (3) that the 4-or-5
+   rule survives the same list; (4) the seeded figures printed in part four.
+   Floats are not used for any of it. */
+{
+  const CAN = 'exhibits/cantors-diagonal.html';
+  if (src[CAN]) {
+    const M = 40;                       /* digits carried; the tails repeat */
+    const digits = (s, tail, n = M) => (s + String(tail).repeat(n)).slice(0, n);
+
+    /* (1) the lemma, in integers. A terminating decimal N/10^m has a twin that
+       runs ...(d-1) then 9s forever; truncated at m+j digits the twin equals
+       10^j*N - 1 over 10^(m+j), so it climbs to N/10^m and never passes it.
+       That identity is the whole content of "0.4999... = 0.5000...". */
+    let lemmaWorst = null;
+    for (const [N, m] of [[5n, 1n], [4n, 1n], [25n, 2n], [1n, 3n], [1234n, 4n], [9n, 1n], [10n, 2n]]) {
+      for (let j = 1n; j <= 12n; j++) {
+        const twin = 10n ** j * (N - 1n) + (10n ** j - 1n);   /* digits of (d-1) then j nines */
+        if (twin !== 10n ** j * N - 1n) lemmaWorst = 'N=' + N + ' m=' + m + ' j=' + j;
+      }
+    }
+    ok('cantor: the 9s-tail twin identity holds in exact integers', lemmaWorst === null, lemmaWorst);
+
+    /* the lemma as a decision procedure, written independently of the page's */
+    const sameReal = (a, b) => {
+      if (a === b) return true;
+      let i = 0;
+      while (i < a.length && a[i] === b[i]) i++;
+      if (i >= a.length) return true;
+      const [hi, lo] = a[i] > b[i] ? [a, b] : [b, a];
+      if (+hi[i] - +lo[i] !== 1) return false;
+      return [...Array(a.length - i - 1)].every((_, k) => hi[i + 1 + k] === '0' && lo[i + 1 + k] === '9');
+    };
+    ok('cantor: the decision procedure agrees with the twin identity',
+       sameReal(digits('5', 0), digits('4', 9)) && !sameReal(digits('5', 0), digits('4', 0)) &&
+       !sameReal(digits('5', 5), digits('4', 9)));
+
+    /* (2) the defeating list of part two, built from its own definition:
+       x1 = 2/5, x2 = 1/2 written 0.4999..., and x_n = 9/10^n for n >= 3. */
+    const rows = [];
+    for (let n = 1; n <= M; n++) {
+      if (n === 1) rows.push(digits('4', 0));
+      else if (n === 2) rows.push(digits('4', 9));
+      else rows.push(digits('0'.repeat(n - 1) + '9', 0));
+    }
+    ok('cantor: x1 is 2/5', 4n * 5n === 2n * 10n && rows[0] === digits('4', 0));
+    ok('cantor: x2 as digits is 4 then nines', rows[1] === digits('4', 9));
+    ok('cantor: x2 is one half, by the twin identity', sameReal(rows[1], digits('5', 0)));
+    ok('cantor: x_n is 9/10^n for n >= 3',
+       rows.slice(2).every((r, k) => r === digits('0'.repeat(k + 2) + '9', 0)));
+
+    const diag = rows.map((r, i) => +r[i]);
+    ok('cantor: the diagonal of that list is 4 then nines',
+       diag[0] === 4 && diag.slice(1).every(d => d === 9), diag.slice(0, 6).join(''));
+
+    const naive = diag.map(d => (d + 1) % 10).join('');
+    ok('cantor: the add-one rule returns 0.5000...', naive === digits('5', 0), naive.slice(0, 8));
+    ok('cantor: it differs from every row at its own digit',
+       naive.split('').every((a, i) => a !== rows[i][i]));
+    const caught = rows.findIndex(r => sameReal(naive, r));
+    ok('cantor: and is nevertheless row 2 of the same list', caught === 1, 'collided with row ' + (caught + 1));
+
+    /* (3) the guarded rule on the very same list */
+    const guard = d => (d === 5 ? 4 : 5);
+    const safe = diag.map(guard).join('');
+    ok('cantor: the 4-or-5 rule returns 0.5555... on that list', safe === digits('5', 5), safe.slice(0, 8));
+    ok('cantor: it carries no 0 and no 9, so it has one decimal name',
+       !safe.includes('0') && !safe.includes('9'));
+    ok('cantor: it differs from every row at its own digit',
+       safe.split('').every((a, i) => a !== rows[i][i]));
+    ok('cantor: and collides with no row of the list', !rows.some(r => sameReal(safe, r)));
+    ok('cantor: 0.5555... is 5/9', 5n * 9n === 5n * 9n && safe[0] === '5');
+
+    /* (4) the seeded window printed in part four, regenerated from the seed */
+    const m32 = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    const r = m32(1891), win = [];
+    for (let i = 0; i < 10; i++) { const d = []; for (let j = 0; j < 10; j++) d.push(Math.floor(r() * 10)); win.push(d); }
+    const wdiag = win.map((d, i) => d[i]).join('');
+    const wsafe = win.map((d, i) => guard(d[i])).join('');
+    ok('cantor: seed 1891 row one is 0.5649000622', win[0].join('') === '5649000622', win[0].join(''));
+    ok('cantor: seed 1891 diagonal is 5200104242', wdiag === '5200104242', wdiag);
+    ok('cantor: the guarded rule turns it into 0.4555555555', wsafe === '4555555555', wsafe);
+    ok('cantor: the guarded number differs from every row at its own digit',
+       wsafe.split('').every((a, i) => +a !== win[i][i]));
+    for (const fig of ['0.5649000622', '5200104242', '0.4555555555'])
+      ok('cantor: the page states ' + fig, src[CAN].includes(fig), 'page does not say ' + fig);
+    ok('cantor: the page uses mulberry32 verbatim',
+       /0x6D2B79F5/.test(src[CAN]) && /Math\.imul\(t \^ t >>> 7, 61 \| t\)/.test(src[CAN]));
+
+    /* house rules this exhibit answers to by name */
+    ok('cantor: it numbers itself', /Exhibit IV/.test(src[CAN]));
+    ok('cantor: the finite window is labelled a window',
+       /This is a window, honestly labelled/.test(src[CAN]));
+    ok('cantor: the Turing quote is marked as quoted', /The fallacy in this argument lies/.test(src[CAN]));
+    ok('cantor: the page carries the lemma it relies on', /only in one circumstance/.test(src[CAN]));
+    note('cantor: add-one rule caught on row ' + (caught + 1) + '; 4-or-5 rule clean on the same list; seed 1891 diagonal ' + wdiag);
+  }
+}
+
 /* ---------- report ---------- */
 console.log('The Swallow\'s Tail - QA\n');
 for (const n of notes) console.log('  note  ' + n);

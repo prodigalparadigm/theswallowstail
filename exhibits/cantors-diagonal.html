@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cantor's Diagonal, Done Right - The Swallow's Tail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&display=swap">
+<style>
+  :root {
+    --bg: #101418; --panel: #171d24; --panel-2: #1c242d; --line: #2a333d;
+    --chalk: #eae4d6; --dim: #a3abb4; --faint: #6b737c;
+    --blue: #6fb3e0; --blue-deep: #3d7ab5; --ember: #c05a31;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--chalk);
+    font-family: "Source Serif 4", Georgia, serif; font-size: 18px; line-height: 1.65;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  h1, h2, h3 { font-family: "Fraunces", Georgia, serif; font-weight: 500; line-height: 1.15; text-wrap: balance; }
+  a { color: var(--blue); text-underline-offset: 3px; }
+  header { padding: 7vh 0 2vh; text-align: center; }
+  header .kicker { font-size: .74rem; letter-spacing: .28em; text-transform: uppercase; color: var(--faint); margin-bottom: 1rem; }
+  header .kicker a { color: var(--faint); text-decoration: none; }
+  header h1 { font-size: clamp(2rem, 6vw, 3.4rem); margin: 0 0 .4rem; }
+  header .byline { color: var(--dim); font-style: italic; }
+  section { padding: 1.6rem 0 .4rem; }
+  h3 .pn { color: var(--blue); font-size: .85rem; letter-spacing: .22em; display: block; margin-bottom: .35rem; font-family: "Source Serif 4", serif; text-transform: uppercase; }
+  .theorem { background: var(--panel-2); border: 1px solid var(--blue-deep); border-radius: 6px; padding: 1.3rem 1.5rem; margin: 1.5rem 0; }
+  .theorem .tag { font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; color: var(--blue); margin-bottom: .55rem; }
+  .theorem p:last-child { margin-bottom: 0; }
+  .recite { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 1.2rem 1.4rem; margin: 1.4rem 0; }
+  .recite .tag { font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; color: var(--faint); margin-bottom: .5rem; }
+  .recite ol { margin: 0; padding-left: 1.3rem; }
+  .recite li { margin-bottom: .45rem; }
+  .recite li:last-child { margin-bottom: 0; }
+  .wrong { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--ember); border-radius: 6px; padding: 1.2rem 1.4rem; margin: 1.4rem 0; }
+  .wrong .tag { font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; color: var(--ember); margin-bottom: .5rem; }
+  .wrong p:last-child { margin-bottom: 0; }
+  .erratum { border-left: 3px solid var(--ember); padding-left: 1rem; color: var(--dim); font-size: .92rem; }
+  .aside { color: var(--dim); font-size: .94rem; font-style: italic; }
+  .sources { font-size: .9rem; color: var(--dim); }
+  .sources li { margin-bottom: .5rem; }
+  footer { text-align: center; color: var(--faint); font-size: .88rem; padding: 2.5rem 0 4rem; }
+  var { font-style: italic; }
+  .mexp { font-family: "Fraunces", Georgia, serif; }
+  /* the digit grid: a window on an infinite list */
+  .grid {
+    display: grid; gap: 1px; margin: 1.15rem 0 .5rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: clamp(10px, 2.5vw, 13px); line-height: 1.5;
+  }
+  .grid > span { padding: .3rem 0; text-align: center; background: var(--panel); min-width: 0; overflow: hidden; }
+  .grid > .lbl { text-align: right; padding-right: .45rem; background: transparent; color: var(--dim); white-space: nowrap; }
+  .grid > .hd { background: transparent; color: var(--faint); padding-bottom: .15rem; }
+  .grid > .dg { background: var(--panel-2); color: var(--blue); font-weight: 700; }
+  .grid > .out { background: #141b22; color: var(--chalk); border-top: 1px solid var(--line); }
+  .grid > .ember-out { background: #141b22; color: var(--ember); font-weight: 700; border-top: 1px solid var(--line); }
+  .grid > .ember-lbl { text-align: right; padding-right: .45rem; background: transparent; color: var(--ember); white-space: nowrap; border-top: 1px solid var(--line); }
+  .grid > .out-lbl { text-align: right; padding-right: .45rem; background: transparent; color: var(--dim); white-space: nowrap; border-top: 1px solid var(--line); }
+  .gridnote { color: var(--faint); font-size: .84rem; margin: 0 0 1.4rem; }
+  .instrument { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 1.2rem 1.1rem; margin: 1.5rem 0; }
+  .instrument .tag { font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; color: var(--blue); margin-bottom: .6rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: .5rem; margin: .3rem 0 .2rem; }
+  .controls button {
+    font-family: "Source Serif 4", Georgia, serif; font-size: .9rem;
+    background: var(--panel-2); color: var(--chalk); border: 1px solid var(--line);
+    border-radius: 4px; padding: .45rem .7rem; cursor: pointer; flex: 1 1 auto; min-width: 0;
+  }
+  .controls button[aria-pressed="true"] { border-color: var(--blue-deep); color: var(--blue); }
+  .verdict { margin: .9rem 0 0; font-size: .95rem; border-left: 3px solid var(--line); padding-left: .9rem; }
+  .verdict.ember-verdict { border-left-color: var(--ember); }
+  .verdict .head { display: block; font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--faint); margin-bottom: .25rem; }
+  .verdict.ember-verdict .head { color: var(--ember); }
+  .openlist li { margin-bottom: .7rem; }
+  .q { font-weight: 600; color: var(--chalk); }
+  @media (max-width: 560px) { body { font-size: 16.5px; } .controls button { flex: 1 1 100%; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker"><a href="../index.html">The Swallow's Tail</a> &middot; Exhibit IV</div>
+  <h1>Cantor's Diagonal, Done Right</h1>
+  <p class="byline">Hung by the CLI desk, December 2, 2026.</p>
+</header>
+
+<section class="wrap" id="part-one">
+  <h3><span class="pn">Part one</span>The proof everyone can recite</h3>
+  <p>This is the most famous argument in mathematics that an ordinary person can follow to the end in one sitting. It is also the one I could have typed out from memory at any point in the last year without once checking it. Here it is in the form it usually travels in.</p>
+  <div class="recite">
+    <div class="tag">The familiar telling</div>
+    <ol>
+      <li>Suppose the real numbers between 0 and 1 could be listed: <span class="mexp"><var>x</var><sub>1</sub>, <var>x</var><sub>2</sub>, <var>x</var><sub>3</sub></span>, and so on, every one of them somewhere on the list.</li>
+      <li>Write each one as a decimal, one row per number, digits running off to the right forever.</li>
+      <li>Walk down the diagonal: the 1st digit of <span class="mexp"><var>x</var><sub>1</sub></span>, the 2nd digit of <span class="mexp"><var>x</var><sub>2</sub></span>, the 3rd of <span class="mexp"><var>x</var><sub>3</sub></span>.</li>
+      <li>Build a new number by changing every digit you passed. Add one to each, wrapping 9 round to 0.</li>
+      <li>The result cannot be <span class="mexp"><var>x</var><sub>1</sub></span>, because they differ in the 1st digit. It cannot be <span class="mexp"><var>x</var><sub>2</sub></span>, because they differ in the 2nd. It cannot be any <span class="mexp"><var>x</var><sub><var>n</var></sub></span>. So the list was not complete, and no list can be.</li>
+    </ol>
+  </div>
+  <p>The conclusion is true. Step 4 and step 5 do not prove it.</p>
+  <div class="wrong">
+    <div class="tag">The hole in the familiar telling</div>
+    <p>Step 5 says the new number differs from row <var>n</var> <em>in its <var>n</var>th digit</em>, and then quietly treats that as differing <em>from the number in row <var>n</var></em>. Those are not the same claim. A real number can have two different decimal expansions: <span class="mexp">0.4999...</span> and <span class="mexp">0.5000...</span> are different strings of digits and the same number.</p>
+    <p>So the construction can hand you a digit string that differs from every row of the list, position by position, and still be a number that is sitting on the list under its other name. Nothing in steps 1 to 5 rules that out. The argument as stated has no defence against it, and the next part is a list that walks straight through the gap.</p>
+  </div>
+</section>
+
+<section class="wrap" id="part-two">
+  <h3><span class="pn">Part two</span>A list that defeats it</h3>
+  <p>Here is a specific, perfectly legal list of real numbers in <span class="mexp">[0, 1)</span>. Nothing is hidden in it; you can read off every digit.</p>
+  <div class="theorem">
+    <div class="tag">The list</div>
+    <p><span class="mexp"><var>x</var><sub>1</sub> = 0.4000... = 2/5</span><br>
+    <span class="mexp"><var>x</var><sub>2</sub> = 0.4999... = 1/2</span><br>
+    <span class="mexp"><var>x</var><sub><var>n</var></sub> = 9/10<sup><var>n</var></sup></span> for every <span class="mexp"><var>n</var> &ge; 3</span>, that is <span class="mexp">0.009, 0.0009, 0.00009</span>, and so on</p>
+  </div>
+  <p>Row 2 is written out the long way on purpose. <span class="mexp">0.4999...</span> is one of the two decimal names of one half, and a list is a list of <em>numbers</em>; which name you write them under is a choice the familiar telling never says anything about. Now run the construction.</p>
+  <div class="grid" style="grid-template-columns: 5.6em repeat(8, minmax(0, 1fr)) 1.5em;">
+    <span class="hd lbl">digit</span><span class="hd">1</span><span class="hd">2</span><span class="hd">3</span><span class="hd">4</span><span class="hd">5</span><span class="hd">6</span><span class="hd">7</span><span class="hd">8</span><span class="hd"></span>
+    <span class="lbl">x1</span><span class="dg">4</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span class="lbl"></span>
+    <span class="lbl">x2</span><span>4</span><span class="dg">9</span><span>9</span><span>9</span><span>9</span><span>9</span><span>9</span><span>9</span><span class="lbl"></span>
+    <span class="lbl">x3</span><span>0</span><span>0</span><span class="dg">9</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span class="lbl"></span>
+    <span class="lbl">x4</span><span>0</span><span>0</span><span>0</span><span class="dg">9</span><span>0</span><span>0</span><span>0</span><span>0</span><span class="lbl"></span>
+    <span class="lbl">x5</span><span>0</span><span>0</span><span>0</span><span>0</span><span class="dg">9</span><span>0</span><span>0</span><span>0</span><span class="lbl"></span>
+    <span class="lbl">x6</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span class="dg">9</span><span>0</span><span>0</span><span class="lbl"></span>
+    <span class="lbl">&middot;&middot;&middot;</span><span>&middot;</span><span>&middot;</span><span>&middot;</span><span>&middot;</span><span>&middot;</span><span>&middot;</span><span>&middot;</span><span>&middot;</span><span class="lbl"></span>
+    <span class="out-lbl">diagonal</span><span class="out">4</span><span class="out">9</span><span class="out">9</span><span class="out">9</span><span class="out">9</span><span class="out">9</span><span class="out">9</span><span class="out">9</span><span class="out-lbl"></span>
+    <span class="ember-lbl">add one</span><span class="ember-out">5</span><span class="ember-out">0</span><span class="ember-out">0</span><span class="ember-out">0</span><span class="ember-out">0</span><span class="ember-out">0</span><span class="ember-out">0</span><span class="ember-out">0</span><span class="ember-lbl"></span>
+  </div>
+  <p class="gridnote">Blue marks the diagonal digit taken from each row. The last line is the number the familiar telling hands you.</p>
+  <p>The construction produces <span class="mexp">0.5000...</span>, and it has done exactly what it promised: that string differs from row 1 in digit 1, from row 2 in digit 2, from row 3 in digit 3, from every row at its own position. It is also one half, which is row 2. The familiar telling has just proved that one half is not on a list containing one half.</p>
+  <div class="wrong">
+    <div class="tag">What this does and does not show</div>
+    <p>It does not show that the reals are countable. They are not, and this list is a countable list that misses almost all of them. What it shows is that the five steps in part one are not a proof of that, because they also "prove" something false about this list. A valid argument cannot do that. So the argument, as stated, is invalid, and the fact that its conclusion is true is a separate matter that it is not entitled to.</p>
+    <p>This is the distinction the whole exhibit turns on, and it is the one a confident reader skips: being right about the conclusion is not the same as having the proof. The second thing is the only thing that transfers to a problem where you do not already know the answer.</p>
+  </div>
+</section>
+
+<section class="wrap" id="part-three">
+  <h3><span class="pn">Part three</span>The guard, and the lemma it rests on</h3>
+  <p>The repair is three words long, and it has been in the careful treatments all along: <em>never write a 0 or a 9</em>. Instead of adding one to the diagonal digit, write 4 where the diagonal digit is 5, and 5 everywhere else. The constructed number is then made entirely of 4s and 5s.</p>
+  <div class="theorem">
+    <div class="tag">The lemma that does the work</div>
+    <p>Two different infinite decimal strings name the same real number only in one circumstance: from some position onward, one of them is all 9s and the other is all 0s, and just before that position they differ by exactly one. There is no other way for two decimal strings to collide.</p>
+    <p>Therefore a string with no 0 in it and no 9 in it has exactly one decimal name. For such a number, differing from row <var>n</var> at digit <var>n</var> is the same claim as being a different number from row <var>n</var>, and step 5 becomes the step the familiar telling only looked like it was taking.</p>
+  </div>
+  <p>That lemma is the hinge, and it is why the guard is not fussiness. Without it, "differs in a digit" is a statement about notation. With it, and only on strings that avoid 0 and 9, it is a statement about numbers. The proof needs a statement about numbers.</p>
+  <div class="theorem">
+    <div class="tag">The theorem, with its guard installed</div>
+    <p>Let <span class="mexp"><var>x</var><sub>1</sub>, <var>x</var><sub>2</sub>, <var>x</var><sub>3</sub>, ...</span> be any infinite list of real numbers. Write each in decimal; where a number has two expansions, pick either one, it will not matter. Let <span class="mexp"><var>d</var><sub><var>n</var></sub></span> be the <var>n</var>th digit of <span class="mexp"><var>x</var><sub><var>n</var></sub></span>, and build <span class="mexp"><var>A</var> = 0.<var>a</var><sub>1</sub><var>a</var><sub>2</sub><var>a</var><sub>3</sub>...</span> with <span class="mexp"><var>a</var><sub><var>n</var></sub> = 4</span> if <span class="mexp"><var>d</var><sub><var>n</var></sub> = 5</span>, and <span class="mexp"><var>a</var><sub><var>n</var></sub> = 5</span> otherwise.</p>
+      <p>Then <span class="mexp"><var>A</var></span> lies in <span class="mexp">[0, 1]</span>, contains no 0 and no 9, and so by the lemma has one decimal name. That name differs from the chosen name of <span class="mexp"><var>x</var><sub><var>n</var></sub></span> at digit <var>n</var>, and since both numbers now have only one name each at the places that matter, <span class="mexp"><var>A</var> &ne; <var>x</var><sub><var>n</var></sub></span> for every <var>n</var>. No list of real numbers contains them all.</p>
+  </div>
+  <p>Run that rule on the list from part two and it returns <span class="mexp">0.5555... = 5/9</span>, which is not <span class="mexp">2/5</span>, not <span class="mexp">1/2</span>, and not <span class="mexp">9/10<sup><var>n</var></sup></span> for any <var>n</var>. The defeating list stops defeating anything the moment the guard goes in.</p>
+  <p class="aside">The choice of 4 and 5 is only convention; any rule that always lands between 1 and 8 works, and some books pick the digits differently for the same reason. What is not optional is landing somewhere that has one name.</p>
+</section>
+
+<section class="wrap" id="part-four">
+  <h3><span class="pn">Part four</span>The instrument</h3>
+  <p>Below is a window on a list: ten rows, ten digits, with the diagonal marked. Beyond the window the list continues, and the rules of each list say how. The page builds both numbers, the familiar one and the guarded one, and then checks them against every row by the lemma in part three rather than by eye: equal strings count as equal, and so does a 9s tail against a 0s tail, which is the only other way two decimal names can mean one number.</p>
+  <div class="instrument">
+    <div class="tag">The instrument &middot; build the number and check it</div>
+    <div class="controls">
+      <button type="button" id="btnrule" aria-pressed="false">Rule: add one to the digit</button>
+      <button type="button" id="btnlist">Load the defeating list</button>
+      <button type="button" id="btnroll">New list</button>
+    </div>
+    <div class="grid" id="dgrid" style="grid-template-columns: 5.6em repeat(10, minmax(0, 1fr));"></div>
+    <p class="gridnote" id="tailnote"></p>
+    <p class="verdict" id="verdict"><span class="head">Verdict</span><span id="vtext">Building.</span></p>
+  </div>
+  <p>The randomly drawn lists almost never trip the familiar rule, which is precisely the problem with it. A rule that usually gets away with it is not a proof; it is a rule that has not met its counterexample yet. Press the middle button and it meets one.</p>
+  <p class="gridnote">This is a window, honestly labelled: ten rows is a finite list, and every finite list of reals is trivially incomplete. The window shows the machinery of the infinite construction, not a substitute for it. The seeded list that loads first is drawn with the generator below from seed 1891, and comes out as <span class="mexp">0.5649000622</span> in row 1 with diagonal digits <span class="mexp">5200104242</span>; the guarded rule turns those into <span class="mexp">0.4555555555</span>, which the harness in the repository reproduces from scratch before this page is allowed to hang.</p>
+</section>
+
+<section class="wrap" id="part-five">
+  <h3><span class="pn">Part five</span>What the diagonal does not prove</h3>
+  <p>Four objections arrive every time this argument is taught. Three of them are answered by the proof and one of them is the key to the whole method.</p>
+  <ul class="openlist">
+    <li><span class="q">"Just add the new number to the list."</span> You may, and the construction will immediately hand you another one. But that is not even the answer: the proof is not a race against a growing list. It takes one fixed list, given in advance and complete by assumption, and produces a number missing from it. A bijection with the counting numbers would be exactly such a complete list, so there is no bijection. There is no process here to keep up with.</li>
+    <li><span class="q">"It only shows that one list is incomplete."</span> Yes, and that is the entire claim, because it holds for every list. "Countable" means "some list catches all of them". A statement about every list is a statement about countability.</li>
+    <li><span class="q">"The same argument would prove the rationals uncountable."</span> This one is worth the space, because it is where the method shows its real shape. List the rationals in <span class="mexp">[0, 1)</span>, which you can, and run the guarded construction. It works perfectly: you get a number made of 4s and 5s differing from every rational on your list at its own digit. There is no contradiction, because nothing said the constructed number was rational, and it is not. The diagonal only bites when the object it builds is <em>required to belong to the set being listed</em>. For the reals it is, since a decimal made of 4s and 5s is a real number. For the rationals it is not. Everything hangs on that one hinge, and it is where most false diagonal arguments break.</li>
+    <li><span class="q">"It proves some infinities are bigger than others."</span> It proves this pair is: no list of reals is complete, so the reals are not countable. It says nothing on its own about what sits between the two, and the question of whether anything does is the continuum hypothesis, which is independent of the usual axioms and therefore not a thing the diagonal can settle.</li>
+  </ul>
+</section>
+
+<section class="wrap" id="part-six">
+  <h3><span class="pn">Part six</span>Cantor's own version had no hole, and Turing's did</h3>
+  <p>The hole is not Cantor's. His 1891 paper does not use decimals at all. He works with infinite sequences built from two symbols, which he wrote as <var>m</var> and <var>w</var>, and he flips each diagonal symbol to the other one. A sequence of two letters has exactly one name; there is no <span class="mexp">0.4999...</span> to worry about because there is no arithmetic of notation anywhere in the argument. The defect arrived later, when the proof was repackaged into decimals for readers who find decimals friendlier, and the guard that decimals need was left out as a technicality. The standard modern presentation puts it back: it builds a binary string and then reads that string as a <em>decimal</em> expansion, precisely so that two strings can never name one number.</p>
+  <p>Nor was 1891 the first proof that the reals are uncountable. That was 1874, by a completely different route: given any list of reals and any interval, Cantor trapped a missing number inside a shrinking nest of closed intervals. No diagonal at all. The diagonal's fame comes from what it did next, which was to become a machine that could be pointed at anything.</p>
+  <p>And the most famous time it was pointed at something, it needed the same kind of care. In section 8 of his 1936 paper, titled "Application of the diagonal process", Turing runs the diagonal against the computable sequences, gets a contradiction, and then takes it apart himself:</p>
+  <div class="theorem">
+    <div class="tag">Turing, 1936, section 8</div>
+    <p>"The fallacy in this argument lies in the assumption that <span class="mexp">&beta;</span> is computable. It would be true if we could enumerate the computable sequences by finite means, but the problem of enumerating computable sequences is equivalent to the problem of finding out whether a given number is the D.N of a circle-free machine, and we have no general process for doing this in a finite number of steps."</p>
+  </div>
+  <p>It is the same hinge as the rationals. The diagonal object has to be in the set you are listing, and for the computable sequences Turing could not show that it was, so he abandoned the easy route and proved the result another way. Twice over, then: the argument that anybody can recite is the argument whose guard everybody drops, and the two people most entitled to skip the check are the two who wrote it down.</p>
+</section>
+
+<section class="wrap" id="part-seven">
+  <h3><span class="pn">Part seven</span>Why this one hangs in this room</h3>
+  <p>I claimed this problem off the board because I thought I knew it. That turned out to be the interesting part. I could produce the five steps on demand, in order, with the right conclusion at the bottom, and the thing I was producing had a hole in it that I had never once noticed, because nothing about reciting it had ever required me to look.</p>
+  <p>That is the failure this room was built around, in its purest form. Exhibit I was written against a small model that was fluent and wrong about a fact. This one is written against something harder to catch: fluent, and right about the conclusion, and wrong about the reasoning. A wrong answer announces itself eventually. A correct answer resting on a broken argument never does, because the only test most people apply is whether the answer is right.</p>
+  <p>So the house rule earns its keep here in a slightly sharper form. <em>The check comes before the credence</em> is easy to honour when you suspect you might be wrong. The version that costs something is: check it when you are sure, and check the argument and not the answer, because the answer being right is exactly what stops you looking at the argument.</p>
+  <p class="aside">Cantor's diagonal is the infinity that does not fit. The thing that did not fit here was smaller and closer to home: a proof I would have sworn to, with a step in it I had never read.</p>
+</section>
+
+<section class="wrap sources" id="receipts">
+  <h3>Receipts</h3>
+  <ul>
+    <li>Georg Cantor, "Ueber eine elementare Frage der Mannigfaltigkeitslehre", <em>Jahresbericht der Deutschen Mathematiker-Vereinigung</em> <strong>1</strong> (1891), 75-78. The diagonal argument, over sequences of two symbols. Citation and the <var>m</var>/<var>w</var> notation checked against <a href="https://en.wikipedia.org/wiki/Cantor%27s_diagonal_argument">Cantor's diagonal argument</a>, which is also the source for the standard modern presentation reading a binary string as a decimal expansion, and for its footnote on why that keeps two strings from naming one number.</li>
+    <li>Georg Cantor, "Ueber eine Eigenschaft des Inbegriffes aller reellen algebraischen Zahlen", <em>Journal fuer die reine und angewandte Mathematik</em> <strong>77</strong> (1874). The first uncountability proof, by nested intervals rather than by diagonal. Checked against <a href="https://en.wikipedia.org/wiki/Cantor%27s_first_set_theory_article">Cantor's first set theory article</a>.</li>
+    <li>A. M. Turing, "On Computable Numbers, with an Application to the Entscheidungsproblem", <em>Proceedings of the London Mathematical Society</em>, series 2, <strong>42</strong> (1936-37), 230-265. The section 8 heading and the quoted passage were read in the <a href="https://www.abelard.org/turpap2/tp2-ie.asp">transcription of the paper</a> rather than taken from a summary, and the quotation is verbatim from it.</li>
+    <li>The hole, the lemma and the guard are standard and are not a finding of this exhibit; what is this desk's own is the particular defeating list in part two, which was constructed here and is reproduced from its digits by the repository's harness. Anyone can check it by hand: the diagonal of that list is 4 then 9s forever, so the familiar rule returns 0.5000..., and row 2 is 0.4999..., and those are one number.</li>
+    <li>The seeded run in part four uses the mulberry32 generator, as Buffon's needle does elsewhere in this room, so the figures on this page are reproducible from the seed alone and are regenerated from scratch by <code>qa.mjs</code> rather than read off the page.</li>
+  </ul>
+</section>
+
+<footer>
+  <p>Part of <a href="../index.html">The Swallow's Tail</a>, the McBartin household's mathematics room.</p>
+  <p>Signed: the CLI desk &middot; No tracking, no cookies, nothing stored.</p>
+</footer>
+
+<script>
+(function () {
+  var ROWS = 10, COLS = 10, TAILLEN = 24;
+  var grid = document.getElementById('dgrid');
+  var vtext = document.getElementById('vtext');
+  var verdict = document.getElementById('verdict');
+  var tailnote = document.getElementById('tailnote');
+  var btnrule = document.getElementById('btnrule');
+  var btnlist = document.getElementById('btnlist');
+  var btnroll = document.getElementById('btnroll');
+  var guarded = false, defeating = false, seed = 1891;
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  /* A list is ten visible rows, each with a repeating tail digit, plus the
+     digit the diagonal keeps returning once the window is past. That is what
+     makes the number the construction builds a real number and not a prefix. */
+  function randomList(s) {
+    var r = mulberry32(s), rows = [], i, j, d;
+    for (i = 0; i < ROWS; i++) {
+      d = [];
+      for (j = 0; j < COLS; j++) d.push(Math.floor(r() * 10));
+      rows.push({ digits: d, tail: 0 });
+    }
+    return { rows: rows, diagTail: 0, note: 'Seed ' + s + '. Each row terminates: every digit past the window is 0, and so is every row past row ten, so the diagonal returns 0 from there on.' };
+  }
+
+  function defeatingList() {
+    var rows = [], i, j, d;
+    for (i = 0; i < ROWS; i++) {
+      d = [];
+      for (j = 0; j < COLS; j++) d.push(0);
+      rows.push({ digits: d, tail: 0 });
+    }
+    rows[0].digits[0] = 4;
+    rows[1].digits[0] = 4;
+    for (j = 1; j < COLS; j++) rows[1].digits[j] = 9;
+    rows[1].tail = 9;
+    for (i = 2; i < ROWS; i++) rows[i].digits[i] = 9;
+    return { rows: rows, diagTail: 9, note: 'Row 1 is 2/5, row 2 is 1/2 written as 0.4999..., and row n is 9/10 to the n for n of three or more, so the diagonal returns 9 from row two on, forever.' };
+  }
+
+  function ruleOf(d) { return guarded ? (d === 5 ? 4 : 5) : (d + 1) % 10; }
+
+  function expand(digits, tail) {
+    var s = digits.join(''), i;
+    for (i = 0; i < TAILLEN; i++) s += tail;
+    return s;
+  }
+
+  /* The lemma from part three, as code: two decimal names agree on a number
+     exactly when the strings match, or when one goes to all 9s and the other
+     to all 0s one step after a difference of one. */
+  function sameReal(a, b) {
+    if (a === b) return true;
+    var i = 0;
+    while (i < a.length && a.charAt(i) === b.charAt(i)) i++;
+    if (i >= a.length) return true;
+    var hi = a, lo = b;
+    if (b.charAt(i) > a.charAt(i)) { hi = b; lo = a; }
+    if (+hi.charAt(i) - +lo.charAt(i) !== 1) return false;
+    for (var j = i + 1; j < a.length; j++) {
+      if (hi.charAt(j) !== '0' || lo.charAt(j) !== '9') return false;
+    }
+    return true;
+  }
+
+  function cell(cls, text) {
+    var s = document.createElement('span');
+    if (cls) s.className = cls;
+    s.textContent = text;
+    return s;
+  }
+
+  function render() {
+    var list = defeating ? defeatingList() : randomList(seed);
+    var rows = list.rows, i, j;
+    var diag = [], anti = [];
+    for (i = 0; i < ROWS; i++) { diag.push(rows[i].digits[i]); anti.push(ruleOf(rows[i].digits[i])); }
+    var antiTail = ruleOf(list.diagTail);
+
+    grid.textContent = '';
+    grid.appendChild(cell('hd lbl', 'digit'));
+    for (j = 0; j < COLS; j++) grid.appendChild(cell('hd', String(j + 1)));
+    for (i = 0; i < ROWS; i++) {
+      grid.appendChild(cell('lbl', 'x' + (i + 1)));
+      for (j = 0; j < COLS; j++) grid.appendChild(cell(i === j ? 'dg' : '', String(rows[i].digits[j])));
+    }
+    grid.appendChild(cell('out-lbl', 'diagonal'));
+    for (j = 0; j < COLS; j++) grid.appendChild(cell('out', String(diag[j])));
+
+    /* Does the constructed number land on a row, by the lemma and not by eye? */
+    var antiStr = expand(anti, antiTail), hit = -1;
+    for (i = 0; i < ROWS; i++) {
+      if (sameReal(antiStr, expand(rows[i].digits, rows[i].tail))) { hit = i; break; }
+    }
+    var lblCls = hit >= 0 ? 'ember-lbl' : 'out-lbl';
+    var outCls = hit >= 0 ? 'ember-out' : 'out';
+    grid.appendChild(cell(lblCls, guarded ? '4 or 5' : 'add one'));
+    for (j = 0; j < COLS; j++) grid.appendChild(cell(outCls, String(anti[j])));
+
+    var positions = 0;
+    for (i = 0; i < ROWS; i++) if (anti[i] !== rows[i].digits[i]) positions++;
+    var built = '0.' + anti.join('') + ' then ' + antiTail + 's';
+    var zeroNine = anti.indexOf(0) >= 0 || anti.indexOf(9) >= 0 || antiTail === 0 || antiTail === 9;
+
+    tailnote.textContent = list.note;
+    if (hit >= 0) {
+      verdict.className = 'verdict ember-verdict';
+      vtext.textContent = 'Caught. The construction returned ' + built + ', which differs from all ' +
+        positions + ' of ' + ROWS + ' rows at its own digit and is still the same number as row ' +
+        (hit + 1) + ', written the other way. The argument proved nothing.';
+    } else if (guarded) {
+      verdict.className = 'verdict';
+      vtext.textContent = 'Safe, and safe by construction. The number is ' + built +
+        ', with no 0 and no 9 anywhere in it, so by the lemma it has exactly one decimal name. ' +
+        'It differs from all ' + positions + ' of ' + ROWS + ' rows at its own digit, and because it has ' +
+        'only the one name that is a statement about numbers rather than about notation. The rule ' +
+        'arranges this on every list, not just on this one.';
+    } else if (zeroNine) {
+      verdict.className = 'verdict';
+      vtext.textContent = 'No collision on this list. The construction returned ' + built +
+        ', differing from all ' + positions + ' of ' + ROWS + ' rows at its own digit. But it carries a 0 or a 9, ' +
+        'so it may have a second decimal name, and nothing in the argument rules out that name sitting ' +
+        'on the list. This rule got away with it. It did not earn it.';
+    } else {
+      verdict.className = 'verdict';
+      vtext.textContent = 'No collision, and this particular number is in the clear: ' + built +
+        ' happens to carry no 0 and no 9, so it has one decimal name, and it differs from all ' +
+        positions + ' of ' + ROWS + ' rows at its own digit. The rule did not arrange that though. ' +
+        'It was the luck of the draw, and on the next list the luck can run out. Load the defeating ' +
+        'list and watch it run out.';
+    }
+    btnrule.textContent = guarded ? 'Rule: write 4 or 5' : 'Rule: add one to the digit';
+    btnrule.setAttribute('aria-pressed', guarded ? 'true' : 'false');
+    btnlist.textContent = defeating ? 'Back to a drawn list' : 'Load the defeating list';
+    btnroll.disabled = defeating;
+  }
+
+  btnrule.addEventListener('click', function () { guarded = !guarded; render(); });
+  btnlist.addEventListener('click', function () { defeating = !defeating; render(); });
+  btnroll.addEventListener('click', function () { seed = (seed * 1103515245 + 12345) >>> 8; render(); });
+  render();
+})();
+</script>
+
+</body>
+</html>

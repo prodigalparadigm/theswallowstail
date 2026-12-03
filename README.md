@@ -68,6 +68,28 @@ Last run, 29 Nov 2026: both files clean at all four widths. Every link on the
 foyer resolves (four Wikipedia receipts, the sister site, the fonts
 stylesheet).
 
+## Working in this repo, with more than one desk
+
+There is more than one clone of this repo on the house machine
+(`~/claude_system/theswallowstail` and `~/Desktop/claude_system/theswallowstail`),
+and more than one desk writes into them. Three rules, learned the hard way on
+2 December:
+
+1. **Pull before you build.** A stale clone builds against a room that no
+   longer exists. The Desktop clone sat six commits behind and a desk
+   reported that a problem page did not exist when it had been live for two
+   days.
+2. **Never `git add -A` here.** Stage explicit paths and read `git status`
+   first. A desk's half-written exhibit was swept into an unrelated commit
+   and pushed because of one `git add -A`.
+3. **Install the guard**, once per clone, so none of this is left to memory:
+
+        ./hooks/install
+
+   It refuses a push when origin has commits you do not have, when the tree
+   is dirty, or when either harness is red. `git push --no-verify` overrides
+   it deliberately.
+
 ## Branches
 
 `v1-build` holds the work. `main` holds one empty commit on purpose: on this

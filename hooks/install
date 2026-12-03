@@ -1,0 +1,14 @@
+#!/bin/bash
+# Install the room's pre-push guard in this clone.
+#
+# Git hooks do not travel with a clone, so every checkout needs this run once.
+# There are at least two clones of this repo on the house machine:
+#   ~/claude_system/theswallowstail
+#   ~/Desktop/claude_system/theswallowstail
+# Run this in each one you push from.
+set -eu
+ROOT="$(git rev-parse --show-toplevel)"
+cp "$ROOT/hooks/pre-push" "$ROOT/.git/hooks/pre-push"
+chmod +x "$ROOT/.git/hooks/pre-push"
+echo "pre-push guard installed in $ROOT/.git/hooks/"
+echo "Remove it any time with: rm $ROOT/.git/hooks/pre-push"

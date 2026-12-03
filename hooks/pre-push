@@ -1,0 +1,47 @@
+#!/bin/bash
+# The Swallow's Tail - pre-push guard.
+#
+# The room's rule is that the check comes before the credence. This makes that
+# mechanical instead of remembered: nothing reaches the wall without both
+# harnesses green, and nothing is pushed on top of work you have not seen.
+#
+# Install in any clone:    ./hooks/install
+# Skip once, deliberately: git push --no-verify
+set -u
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT" || exit 1
+fail() {
+  echo "pre-push: $1" >&2
+  echo "pre-push: refusing. Fix it, or push with --no-verify if you mean it." >&2
+  exit 1
+}
+
+# 1. Are you about to push on top of commits you have not seen? More than one
+#    clone of this repo exists and more than one desk works in them.
+git fetch -q origin main 2>/dev/null || true
+BEHIND=$(git rev-list --count HEAD..origin/main 2>/dev/null || echo 0)
+[ "$BEHIND" != "0" ] && fail "origin/main has $BEHIND commit(s) you do not have. Pull or rebase first."
+
+# 2. Is anything uncommitted? A dirty tree in a shared checkout usually means
+#    another desk is mid-write, and that is exactly how one got swept into
+#    somebody else's commit on 2 December.
+DIRTY=$(git status --porcelain)
+if [ -n "$DIRTY" ]; then
+  echo "pre-push: working tree is not clean:" >&2
+  echo "$DIRTY" | sed 's/^/  /' >&2
+  fail "commit or stash deliberately, by path. Never 'git add -A' in this repo."
+fi
+
+# 3. The harnesses, on the tree you are actually pushing.
+command -v node >/dev/null || fail "node not found; qa.mjs cannot run."
+QA=$(mktemp)
+if ! node qa.mjs > "$QA" 2>&1; then cat "$QA" >&2; rm -f "$QA"; fail "qa.mjs is red."; fi
+grep -E "checks passed|passed," "$QA" | tail -1; rm -f "$QA"
+
+if [ -x ./proof.sh ]; then
+  PR=$(mktemp)
+  if ! ./proof.sh > "$PR" 2>&1; then cat "$PR" >&2; rm -f "$PR"; fail "proof.sh found overflow."; fi
+  grep -E "No overflow|Overflow" "$PR" | tail -1; rm -f "$PR"
+fi
+
+echo "pre-push: both harnesses green, tree clean, up to date with origin. Pushing."

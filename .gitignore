@@ -1,2 +1,4 @@
 .DS_Store
 proof/
+_incoming/*
+!_incoming/README.md

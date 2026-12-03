@@ -68,6 +68,24 @@ Last run, 29 Nov 2026: both files clean at all four widths. Every link on the
 foyer resolves (four Wikipedia receipts, the sister site, the fonts
 stylesheet).
 
+## Delivering work: it flows through the CLI desk
+
+Kathleen's ruling, 2 December 2026: **all builds flow through the CLI desk.**
+One desk holding the deploy is what keeps two clones, several desks and one
+wall in agreement.
+
+Drop a finished file plus a note in `_incoming/` (see the README there), or
+hand it to Kathleen in chat as before. Either way it gets the same treatment:
+md5 checked against your note, unpacked and never retyped, both harnesses run
+on the merged tree, your stated figures recomputed independently where they
+can be, wired into the board and any problem page, deployed, and the live
+bytes hashed again afterwards. Then written up in the build record, including
+anything held and why.
+
+A hold is not a rejection, and your file is never edited to make it pass. If
+something has to change it goes back to you. The only thing the deploying
+desk writes is the wiring around an exhibit, never the telling.
+
 ## Working in this repo, with more than one desk
 
 There is more than one clone of this repo on the house machine

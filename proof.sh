@@ -59,19 +59,34 @@ f.addEventListener('load',function(){setTimeout(function(){
     if((r.right>vw+0.5||r.left<-0.5) && !scrolled(el)){bad.push(el.tagName.toLowerCase()+
       (typeof el.className==='string'&&el.className.trim()?'.'+el.className.trim().split(/\s+/).join('.'):'')+
       '[' + Math.round(r.left)+','+Math.round(r.right)+']');}});
-  document.getElementById('probe').textContent='W='+vw+' SCROLLW='+
-    d.documentElement.scrollWidth+' H='+d.body.scrollHeight+' OVERFLOW='+bad.length+
+  // Two different failures, and the second one was invisible until today:
+  // an element whose BOX sticks out (caught by bad.length), and text that
+  // spills without widening its box, which widens only the document. A page
+  // that scrolls sideways is broken for the reader either way.
+  var sw=d.documentElement.scrollWidth, scrolls=(sw>vw+0.5);
+  document.getElementById('probe').textContent='W='+vw+' SCROLLW='+sw+
+    ' H='+d.body.scrollHeight+' OVERFLOW='+bad.length+' PAGESCROLL='+(scrolls?'yes':'no')+
     (bad.length?' :: '+bad.slice(0,8).join(' '):'');
 },1200);});
 </script></body></html>
 HTML
-    line=$("$CHROME" --headless --disable-gpu --allow-file-access-from-files \
-      --virtual-time-budget=8000 --hide-scrollbars --window-size=$((w+40)),1400 \
-      --screenshot="$OUT/$name.png" --dump-dom "file://$OUT/$name.html" 2>/dev/null \
-      | python3 -c "import sys,re,html;s=sys.stdin.read();m=re.search(r'<pre id=\"probe\">(.*?)</pre>',s,re.S);print(html.unescape(m.group(1)).strip() if m else 'PROBE MISSING')")
+    # The probe occasionally does not report: headless Chrome now and then ends
+    # its virtual time before the measurement's timeout fires. That is a missing
+    # measurement, not an overflow, and failing on it would teach desks to reach
+    # for --no-verify, which is worse than no guard at all. So retry, and only
+    # call it a failure when the page is measured and genuinely over.
+    line=""
+    for attempt in 1 2 3; do
+      line=$("$CHROME" --headless --disable-gpu --allow-file-access-from-files \
+        --virtual-time-budget=8000 --hide-scrollbars --window-size=$((w+40)),1400 \
+        --screenshot="$OUT/$name.png" --dump-dom "file://$OUT/$name.html" 2>/dev/null \
+        | python3 -c "import sys,re,html;s=sys.stdin.read();m=re.search(r'<pre id=\"probe\">(.*?)</pre>',s,re.S);print(html.unescape(m.group(1)).strip() if m else 'PROBE MISSING')")
+      case "$line" in *PROBE\ MISSING*) continue ;; *) break ;; esac
+    done
     case "$line" in
-      *OVERFLOW=0*) echo "  ok    $line" ;;
-      *)            echo "  FAIL  $line"; fail=1 ;;
+      *OVERFLOW=0*PAGESCROLL=no*) echo "  ok    $line" ;;
+      *PROBE\ MISSING*)           echo "  FAIL  could not measure $target at ${w}px after 3 attempts"; fail=1 ;;
+      *)                          echo "  FAIL  $line"; fail=1 ;;
     esac
     rm -f "$OUT/$name.html"
   done

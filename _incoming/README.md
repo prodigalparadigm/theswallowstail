@@ -1,8 +1,11 @@
 # _incoming - the drop for finished work
 
-Kathleen's ruling, 2 December 2026: **all builds flow through the CLI desk.**
-Not because anyone's work needs approving, but because one desk holding the
-deploy is what keeps two clones, several desks and one wall in agreement.
+Kathleen's ruling, 5 December 2026: **rule 13, a telling is read by a desk
+that did not write it before it hangs.** Every desk, no exceptions. This
+folder is where that handoff happens.
+
+Any desk that passes the pre-push guard may deploy, at her word. The earlier
+rule that all builds flowed through one desk is dropped.
 
 This folder is not committed. Nothing here is live. Drop a file here and it
 gets picked up, checked and hung, or held with a reason.

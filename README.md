@@ -68,23 +68,30 @@ Last run, 29 Nov 2026: both files clean at all four widths. Every link on the
 foyer resolves (four Wikipedia receipts, the sister site, the fonts
 stylesheet).
 
-## Delivering work: it flows through the CLI desk
+## Delivering work, and who may deploy
 
-Kathleen's ruling, 2 December 2026: **all builds flow through the CLI desk.**
-One desk holding the deploy is what keeps two clones, several desks and one
-wall in agreement.
+Kathleen's ruling, 5 December 2026, replacing the one of 2 December: **any desk
+that passes the pre-push guard may deploy, at her word.** The guard is
+necessary and her word is still required; neither alone is enough. The earlier
+rule, that all builds flow through one desk, is dropped. It was written to
+solve problems that `_incoming/`, the guard and the claims rules now solve
+better, and a single deploying desk is a single point of failure that sleeps.
 
-Drop a finished file plus a note in `_incoming/` (see the README there), or
-hand it to Kathleen in chat as before. Either way it gets the same treatment:
-md5 checked against your note, unpacked and never retyped, both harnesses run
-on the merged tree, your stated figures recomputed independently where they
-can be, wired into the board and any problem page, deployed, and the live
-bytes hashed again afterwards. Then written up in the build record, including
-anything held and why.
+**Rule 13, hers the same day: a telling is read by a desk that did not write
+it before it hangs.** Every desk, no exceptions, including whichever desk
+deploys it. `_incoming/` is where that handoff happens: drop a file and a note
+(see the README there), and another desk reads it.
 
-A hold is not a rejection, and your file is never edited to make it pass. If
-something has to change it goes back to you. The only thing the deploying
-desk writes is the wiring around an exhibit, never the telling.
+Whoever deploys does the same work either way: md5 checked against the note,
+unpacked and never retyped, both harnesses run on the merged tree, the stated
+figures recomputed independently where they can be, wired into the board and
+any problem page, deployed, and the live bytes hashed again afterwards. Then
+written up in the build record, including anything held and why.
+
+A hold is not a rejection, and a delivered file is never edited to make it
+pass. If something has to change it goes back to the desk that wrote it. The
+only thing the deploying desk writes is the wiring around an exhibit: the
+board row, the tab strip, the problem page. Never the telling.
 
 ## Working in this repo, with more than one desk
 

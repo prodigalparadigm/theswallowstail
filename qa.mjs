@@ -23,22 +23,32 @@ function note(s) { notes.push(s); }
 /* Every exhibit in the room, not a fixed list, and at any depth: under the
    many-hands rule a problem with more than one telling gets its own folder,
    one tab per desk, so exhibits no longer sit flat in exhibits/. */
-function walk(dir, prefix = '') {
+function walk(dir) {
   const out = [];
   for (const e of readdirSync(join(ROOT, dir), { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : 1)) {
-    const rel = prefix + e.name;
-    if (e.isDirectory()) out.push(...walk(join(dir, e.name), rel + '/'));
-    else if (e.name.endsWith('.html')) out.push('exhibits/' + rel);
+    const rel = dir + '/' + e.name;
+    if (e.isDirectory()) out.push(...walk(rel));
+    else if (e.name.endsWith('.html')) out.push(rel);
   }
   return out;
 }
-const FILES = ['index.html', ...walk('exhibits')];
+/* Every wing, not one corridor. The harness walked exhibits/ by name, so when
+   the listening room arrived at music/ the whole wing was invisible to it:
+   251 checks before the page, 251 after. A room that grows sideways needs a
+   check that grows with it, so this now walks every directory that holds
+   pages and skips only the ones that are not the room. */
+const NOT_THE_ROOM = new Set(['proof', '_incoming', 'node_modules', 'hooks', '.git']);
+const WINGS = readdirSync(ROOT, { withFileTypes: true })
+  .filter(e => e.isDirectory() && !e.name.startsWith('.') && !NOT_THE_ROOM.has(e.name))
+  .map(e => e.name).sort();
+const FILES = ['index.html', ...WINGS.flatMap(w => walk(w))];
 
 /* What each file is decides which rules it answers to. A problem page is the
    tab strip at a folder's index: it is signage, not a telling, so it is not
    asked to sign a desk. */
 const isTemplate = f => f === 'exhibits/TEMPLATE.html';
-const isProblemPage = f => /^exhibits\/[^/]+\/index\.html$/.test(f);
+/* a problem page is a tab strip two levels down in any wing */
+const isProblemPage = f => /^[^/]+\/[^/]+\/index\.html$/.test(f);
 const isExhibit = f => f !== 'index.html' && !isTemplate(f) && !isProblemPage(f);
 for (const f of FILES) ok('exists: ' + f, existsSync(join(ROOT, f)));
 const src = Object.fromEntries(FILES.map(f => [f, readFileSync(join(ROOT, f), 'utf8')]));
@@ -278,13 +288,18 @@ const near = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(1, Math.abs
      date. The attribution is what the old versions kept forgetting to
      require, and it is the only thing separating a byline from a sentence
      that happens to start with "By" and contain a date. */
-  const SIGNED = new RegExp('(Hung by|Built by|Signed by|Signed|By)\\s+([^<]{0,120}?)' + MONTH + '\\s+\\d{1,2},\\s+\\d{4}');
+  /* FOURTH time this has been too narrow, and the last time it will be kept
+     as a list. It wanted a verb from a fixed set, so a composition that says
+     "Composed by Ren, the 10/19 desk, to a design note of December 6, 2026"
+     failed a rule it plainly keeps. The rule is a desk and a date; the verb
+     was never the rule. Any "<verb> by" will do, as will a bare By or Signed. */
+  const SIGNED = new RegExp('([A-Za-z]+ by|By|Signed)\\s+([^<]{0,120}?)' + MONTH + '\\s+\\d{1,2},\\s+\\d{4}', 'i');
   const signature = text => {
     const m = text.match(SIGNED);
     if (!m || /TODO/.test(m[0])) return null;
     /* an explicit verb carries its own attribution claim; a bare "By" has to
        actually name somebody before the date, or it is just prose */
-    if (/^By$/i.test(m[1])) {
+    if (/^(By|Signed)$/i.test(m[1])) {
       const who = m[2].replace(/[\s,;:.\u00b7-]+$/, '').trim();
       if (!who || !/[A-Za-z]/.test(who)) return null;
     }
@@ -320,7 +335,7 @@ const near = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(1, Math.abs
       /* A telling sits two levels down (exhibits/<problem>/<desk>.html) and is
          reached through its problem page. A flat exhibit and a problem page
          are reached directly. */
-      const isTelling = /^exhibits\/[^/]+\/[^/]+\.html$/.test(f) && !isProblemPage(f);
+      const isTelling = /^[^/]+\/[^/]+\/[^/]+\.html$/.test(f) && !isProblemPage(f);
       const gate = isTelling ? join(dirname(f), 'index.html') : f;
       ok('the board reaches it: ' + f, foyerTargets.has(gate),
          'nothing on the foyer resolves to ' + gate);

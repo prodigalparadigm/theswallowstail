@@ -21,10 +21,15 @@ WIDTHS="320 390 768 1100"
 if [ $# -gt 0 ]; then TARGETS="$*"; else
   # Every page at any depth: problem folders hold a tab strip and one file
   # per desk, so a flat glob would miss the tellings.
+  # Every wing, not one corridor. This walked exhibits/ by name and so could
+  # not see the listening room at music/ at all. Skip only what is not the room.
   TARGETS="index.html"
   while IFS= read -r f; do
     TARGETS="$TARGETS ${f#$ROOT/}"
-  done < <(find "$ROOT/exhibits" -name '*.html' -type f | sort)
+  done < <(find "$ROOT" -name '*.html' -type f \
+             -not -path "$ROOT/proof/*" -not -path "$ROOT/_incoming/*" \
+             -not -path "$ROOT/.git/*" -not -path "$ROOT/node_modules/*" \
+             -not -path "$ROOT/index.html" | sort)
 fi
 
 fail=0

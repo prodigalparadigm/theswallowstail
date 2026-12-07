@@ -419,7 +419,7 @@
     gn.gain.exponentialRampToValueAtTime(0.013, t0 + 1.4);   /* slow, quiet, sustained */
     o.connect(gn); gn.connect(censusGain);
     o.start(t0);
-    census.push({ o, gn });
+    census.push({ o, gn, v, t: t0 });   /* t so the readout can count what has SOUNDED */
   }
   let census = [];
 
@@ -431,14 +431,21 @@
         tv = document.getElementById('tv'),
         out = document.getElementById('out');
 
-  function fmt(s, i) {
+  /* The whole piece is scheduled up front, so `lit` is full from the first
+     frame. Counting it told the reader 45 of 64 at step 23, which is the
+     final total and makes the field look already filled. Count what has
+     actually sounded by now instead: the point of this display is watching
+     it fill. */
+  const litBy = now => census.reduce((n, c) => n + (c.t <= now ? 1 : 0), 0);
+
+  function fmt(s, i, now) {
     const d = s.dir === 'add' ? '<span class="add">ADD</span>' : '<span class="sub">SUB</span>';
     return 'n ' + String(s.n).padStart(2) + '   ' + d + ' ' + String(s.n).padStart(2) +
            '   a(n) <b>' + String(s.to).padStart(3) + '</b>' +
            '   ' + s.op.padEnd(4) + ' -> <b>' + label(s.triad) + '</b>' +
            '   oct ' + s.oct + '   ' + s.dur.toFixed(2) + 's' +
            (s.firstVisit && s.to <= CENSUS_CAP ? '   census lights ' + s.to : '') +
-           '\n' + (i + 1) + ' of ' + SCORE.length + '   lit ' + lit.size + ' of ' + (CENSUS_CAP + 1) + ' cells';
+           '\n' + (i + 1) + ' of ' + SCORE.length + '   lit ' + litBy(now) + ' of ' + (CENSUS_CAP + 1) + ' cells';
   }
 
   function schedule() {
@@ -465,7 +472,7 @@
     if (i < SCORE.length) frac = Math.max(0, Math.min(1, (now - SCORE[i]._t) / SCORE[i]._d));
     redrawUpTo(i, frac);
     const shown = Math.min(i, SCORE.length - 1);
-    if (now >= t0) out.innerHTML = fmt(SCORE[shown], shown);
+    if (now >= t0) out.innerHTML = fmt(SCORE[shown], shown, now);
     if (i >= SCORE.length && now > SCORE[SCORE.length - 1]._t + SCORE[SCORE.length - 1]._d + 0.4) {
       finish(); return;
     }

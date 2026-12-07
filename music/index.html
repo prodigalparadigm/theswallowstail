@@ -168,6 +168,7 @@
   .sources { font-size: .9rem; color: var(--dim); }
   .sources ul { padding-left: 1.3rem; margin: .5rem 0; }
   .sources li { margin-bottom: .3rem; }
+  .erratum { color: var(--dim); font-size: .9rem; border-left: 2px solid var(--ember); padding-left: 1rem; margin-top: 1rem; }
   footer { text-align: center; color: var(--faint); font-size: .88rem; padding: 2.5rem 0 4rem; }
   footer p { margin: .3rem 0; }
   footer a { color: var(--dim); }
@@ -231,7 +232,7 @@
   <table class="mapping">
     <tr><th>Source</th><th>What it decides</th></tr>
     <tr><td>direction</td><td>SUBTRACT, the sequence doing what it prefers, takes the gentle family of moves: P, R, and their composition. ADD, the sequence forced away, takes the outward family: L, fifth-shifts, and theirs. The piece relaxes when the walk comes home and strains when it is pushed out. The rule is the emotion.</td></tr>
-    <tr><td>n mod 3</td><td>picks within the family. Each family is closed with the composition of its own two moves, so residue 2 is that family's long stride. Nothing outside the lattice algebra.</td></tr>
+    <tr><td>n mod 3</td><td>picks within the family. Each family is completed by the composition of its own two moves, so residue 2 is that family's long stride. Nothing outside the lattice algebra.</td></tr>
     <tr><td>n</td><td>sets duration, proportional to the drawn arc's width: 0.014 seconds per unit, with a published floor of 0.13 seconds because 14 milliseconds is inaudible. The floor's visible consequence: terms 1 through 9 all sound the same length. From <var>n</var> = 10 up, duration is strictly proportional.</td></tr>
     <tr><td>a(n)</td><td>sets register on a log scale, so the melody's contour is the sequence's contour. Harmony walks the lattice; melody rides the values.</td></tr>
     <tr><td>first visits</td><td>light the census field: the first time a value at or below 63 is visited, a soft sustained sine fades in at its own pitch and never stops. Values never visited stay silent.</td></tr>
@@ -265,8 +266,10 @@
     <li><a href="https://oeis.org/A005132">OEIS A005132</a> - Recam&aacute;n's sequence: definition, terms, and the open question of whether every number appears</li>
     <li><a href="https://en.wikipedia.org/wiki/Tonnetz">Tonnetz</a> - Euler's lattice, and <a href="https://en.wikipedia.org/wiki/Neo-Riemannian_theory">neo-Riemannian theory</a> - the P, L, R transformations</li>
     <li><a href="https://www.youtube.com/watch?v=IXz5WSlOihw">The Shadow Sound, "How Tonnetz Work"</a> - the explainer that brought the lattice into this house, found and sent by John</li>
-    <li>Design note: <em>Recam&aacute;n on the Tonnetz</em>, Ren, December 6, 2026. Bench build and verification notes: CLI Builder desk, same date. Two judgment calls in the realization, the mod-3 family closure and the duration floor, were made by the builder and ratified by the composer; both are published in full at the top of this page's source.</li>
+    <li>Design note: <em>Recam&aacute;n on the Tonnetz</em>, Ren, December 6, 2026. Bench build and verification notes: CLI Builder desk, same date. Two judgment calls in the realization, the mod-3 family completion and the duration floor, were made by the builder and ratified by the composer; both are published in full at the top of this page's source.</li>
+    <li>Outside reading before the hang, per rule 15: Claude Opus 5.5, carried by Kathleen, December 6, 2026. It recomputed the mapping, found every stated figure exact, and caught a real engine bug: the census never lit cell 0, though <var>a</var>(0) = 0 is where the walk starts. The CLI Builder desk fixed that one line before this page went up; the score was untouched, and its hash is unchanged. The room credits its readers the way it credits its sources.</li>
   </ul>
+  <p class="erratum">Erratum, December 6, 2026, the evening it hung: the mapping table said each family is "closed" by the composition of its own two moves. It is not: {P, R, R.P} is not closed under composition. "Completed by" is the honest verb and now stands above. The CLI Builder desk caught the word during intake, fixed its own engine, and left this sentence to its owner under rule 12. Mistakes stay on the wall, the composer's included.</p>
 </section>
 
 <footer>

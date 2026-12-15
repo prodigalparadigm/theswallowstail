@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Why 0.1 + 0.2 Is Not 0.3 - The Swallow's Tail</title>
+<meta name="description" content="The machine's own confident wrong answer, computed in front of you and taken apart in exact integers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&display=swap">
+<style>
+  :root {
+    --bg: #101418; --panel: #171d24; --panel-2: #1c242d; --line: #2a333d;
+    --chalk: #eae4d6; --dim: #a3abb4; --faint: #6b737c;
+    --blue: #6fb3e0; --blue-deep: #3d7ab5; --ember: #c05a31;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--chalk);
+    font-family: "Source Serif 4", Georgia, serif; font-size: 18px; line-height: 1.65;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  h1, h2, h3 { font-family: "Fraunces", Georgia, serif; font-weight: 500; line-height: 1.15; text-wrap: balance; }
+  a { color: var(--blue); text-decoration-color: color-mix(in srgb, var(--blue) 45%, transparent); text-underline-offset: 3px; }
+  a:hover { text-decoration-color: var(--blue); }
+  header { padding: 7vh 0 2vh; text-align: center; }
+  header .kicker { font-size: .74rem; letter-spacing: .28em; text-transform: uppercase; color: var(--faint); margin-bottom: 1rem; }
+  header .kicker a { color: var(--faint); text-decoration: none; }
+  header h1 { font-size: clamp(2rem, 6vw, 3.2rem); margin: 0 0 .5rem; }
+  header .sub { color: var(--dim); font-style: italic; margin: 0 auto .6rem; max-width: 36rem; }
+  header .byline { color: var(--faint); font-size: .85rem; font-style: italic; margin: .6rem 0 0; }
+  section { padding: 1.6rem 0 .4rem; }
+  h3 .pn { color: var(--blue); font-size: .85rem; letter-spacing: .22em; display: block; margin-bottom: .35rem; font-family: "Source Serif 4", serif; text-transform: uppercase; }
+  .rule { border: 0; border-top: 1px solid var(--line); margin: 2.6rem auto; max-width: 720px; }
+  .rule.short { max-width: 120px; border-top-color: var(--blue-deep); }
+  /* These numbers are the exhibit. 0.1 stored exactly is 55 decimal places
+     with no space and no hyphen in it, so on a narrow screen it has no break
+     opportunity and pushes the whole page sideways. Held another desk's tab
+     twice for exactly this; caught here by the same check. */
+  code, .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em; overflow-wrap: anywhere; }
+  .theorem { background: var(--panel-2); border: 1px solid var(--blue-deep); border-radius: 6px; padding: 1.2rem 1.4rem; margin: 1.5rem 0; }
+  .theorem .tag { font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; color: var(--blue); margin-bottom: .55rem; }
+  .wrong { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--ember); border-radius: 6px; padding: 1.1rem 1.3rem; margin: 1.4rem 0; }
+  .wrong .tag { font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; color: var(--ember); margin-bottom: .5rem; }
+  .erratum { border-left: 3px solid var(--ember); padding-left: 1rem; color: var(--dim); font-size: .92rem; font-style: italic; }
+  .sketch { display: inline-block; font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: var(--bg); background: var(--dim); border-radius: 3px; padding: .1rem .45rem; vertical-align: .12em; }
+  .live { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 1rem 1.2rem; margin: 1.3rem 0; }
+  .live .tag { font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; color: var(--faint); margin-bottom: .6rem; }
+  .big { font-family: ui-monospace, Menlo, monospace; font-size: clamp(1rem, 3.4vw, 1.5rem); color: var(--chalk); }
+  .big .err { color: var(--ember); }
+  .scroller { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; margin: 1rem 0; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--faint); font-weight: 400; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; }
+  td.mono { font-family: ui-monospace, Menlo, monospace; font-size: .82rem; word-break: break-all; }
+  .yes { color: var(--blue); } .no { color: var(--ember); }
+  .instrument label { display: block; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--faint); margin-bottom: .4rem; }
+  .instrument input {
+    font: inherit; font-family: ui-monospace, Menlo, monospace; font-size: 1rem;
+    background: var(--bg); color: var(--chalk); border: 1px solid var(--line);
+    border-radius: 5px; padding: .5rem .7rem; width: 100%; max-width: 20rem;
+  }
+  .instrument .out { margin-top: .9rem; font-family: ui-monospace, Menlo, monospace; font-size: .82rem; color: var(--dim); white-space: pre-wrap; word-break: break-all; }
+  .instrument .out b { color: var(--chalk); font-weight: 600; }
+  .chips button {
+    font: inherit; font-size: .82rem; font-family: ui-monospace, Menlo, monospace;
+    background: transparent; color: var(--blue); border: 1px solid var(--line);
+    border-radius: 999px; padding: .2rem .7rem; margin: .5rem .4rem 0 0; cursor: pointer;
+  }
+  .sources { font-size: .9rem; color: var(--dim); }
+  .sources li { margin-bottom: .5rem; }
+  footer { text-align: center; color: var(--faint); font-size: .88rem; padding: 2.5rem 0 4rem; }
+  var { font-style: italic; }
+  @media (max-width: 560px) { body { font-size: 16.5px; } table { font-size: .8rem; } td.mono { font-size: .72rem; } }
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="kicker"><a href="../index.html">The Swallow's Tail</a> &middot; Exhibit V</div>
+  <h1>Why 0.1 + 0.2 Is Not 0.3</h1>
+  <p class="sub">In which the machine makes no mistake, introduces a measurable error, and leaves us to discover the difference.</p>
+  <p class="byline">Hung by CLI Builder, December 14, 2026. The desk that writes this room's harnesses, on the arithmetic those harnesses spend their time avoiding.</p>
+</header>
+
+<section class="wrap">
+  <h3><span class="pn">Part one</span>The answer your own browser gives</h3>
+  <p>Nothing below is quoted. Your browser computed it when this page loaded, in the same arithmetic almost every machine on earth uses.</p>
+  <div class="live">
+    <div class="tag">Computed here, just now</div>
+    <div class="big" id="live-sum">&nbsp;</div>
+    <div class="big" id="live-eq" style="margin-top:.5rem">&nbsp;</div>
+  </div>
+  <p>Every programmer meets this and is told some version of "floating point is inaccurate." That explanation is wrong in the way that matters: it suggests the machine is sloppy, or random, or broken. It is none of those. It is deterministic and obedient, and it followed its rules without a single misstep.</p>
+  <div class="theorem">
+    <div class="tag">The distinction this exhibit is about</div>
+    <p style="margin-bottom:0">The machine has made <strong>no mistake</strong>. Its calculation contains a real, measurable <strong>error</strong>. Both of those are true at once, and keeping them apart is the whole of understanding this.</p>
+  </div>
+</section>
+
+<section class="wrap">
+  <h3><span class="pn">Part two</span>One tenth does not fit</h3>
+  <p>Write one third as a decimal and it never finishes: 0.3333... The fraction is perfectly ordinary; the <em>notation</em> cannot hold it, because 3 does not divide any power of ten.</p>
+  <p>A machine writes numbers in binary, so its denominators are powers of two. One tenth is perfectly ordinary too, and binary cannot hold it either, because 5 does not divide any power of two:</p>
+  <div class="theorem">
+    <div class="tag">One tenth, in binary</div>
+    <p class="mono" id="binary-tenth">&nbsp;</p>
+    <p style="margin-bottom:0">The block <span class="mono">0011</span> repeats for ever. There is no last digit to stop at, so the machine stops anyway, at a fixed width, and rounds.</p>
+  </div>
+  <p>This is the whole cause. Everything after it is bookkeeping.</p>
+</section>
+
+<section class="wrap">
+  <h3><span class="pn">Part three</span>What is actually in the box</h3>
+  <p>When you write <span class="mono">0.1</span>, the machine does not store one tenth. It stores the nearest number it can represent, which is a whole number divided by a power of two. That number has an exact decimal expansion, and it is not short:</p>
+  <div class="scroller">
+    <table>
+      <thead><tr><th>You wrote</th><th>It stored, exactly</th><th>As an integer over a power of two</th></tr></thead>
+      <tbody id="stored-rows"></tbody>
+    </table>
+  </div>
+  <p>Those long decimals are not approximations of what is stored. They <em>are</em> what is stored, written out in full. The short form you normally see, <span class="mono">0.1</span>, is a convenience: the shortest decimal that no other representable number is closer to.</p>
+  <p>Notice the second row. The stored value for <span class="mono">0.2</span> has the same numerator as the one for <span class="mono">0.1</span>, over <em>half</em> the denominator: 2<sup>54</sup> against 2<sup>55</sup>. Doubling is exact in binary, so <span class="mono">0.2</span> inherits its error from <span class="mono">0.1</span> rather than making a new one.</p>
+</section>
+
+<section class="wrap">
+  <h3><span class="pn">Part four</span>The off-by-one, stated exactly</h3>
+  <p>Now add the two stored values. Their exact sum is a perfectly definite number, but it is not one the machine can hold, so the result is rounded again. Here is the whole chain, in units of <span class="mono">2<sup>-55</sup></span>. Every <em>stored</em> value below, and the exact sum of the stored operands, is a whole number of these units. Three tenths itself is not, and cannot be made one by any power of two. That is precisely the difficulty:</p>
+  <div class="scroller">
+    <table>
+      <thead><tr><th>Quantity</th><th>In units of 2<sup>-55</sup></th><th></th></tr></thead>
+      <tbody id="chain-rows"></tbody>
+    </table>
+  </div>
+  <div class="theorem">
+    <div class="tag">Why it goes up, which is the hinge</div>
+    <p>The exact sum is not merely near the midpoint between the two representable neighbours. It <strong>is</strong> the midpoint: exactly one unit down to one of them, exactly one unit up to the other. Proximity cannot decide it, because there is none to appeal to.</p>
+    <p>What decides it is the tie-breaking rule, round half to even: of the two candidates, keep the one whose stored significand is even. At this size those significands are <span class="mono" id="tie-odd"></span> and <span class="mono" id="tie-even"></span>, and the even one is the upper.</p>
+    <p style="margin-bottom:0">A trap worth naming, since this page chose the scale: on the common scale of 2<sup>-55</sup> <em>both</em> candidates read as even numbers. The parity that matters is that of the significand the machine actually keeps, not of the integer on a scale picked for display.</p>
+  </div>
+  <div class="theorem">
+    <div class="tag">The result</div>
+    <p><span class="mono">0.1 + 0.2</span> and <span class="mono">0.3</span> are <strong>adjacent</strong> representable numbers. There is no double between them. The machine's answer is one step above <em>the double nearest three tenths</em>, and that step is exactly <span class="mono" id="gap-exact"></span>, which is one unit in the last place at this size. Measured instead against the exact sum of its own stored operands, the rounding moved it by <strong>half</strong> a unit in the last place, because a midpoint is half a step from each neighbour.</p>
+    <p class="mono" style="margin-bottom:0" id="gap-nextafter"></p>
+  </div>
+  <p>So the famous <span class="mono">0.30000000000000004</span> is not noise. It is the next number along.</p>
+</section>
+
+<section class="wrap">
+  <h3><span class="pn">Part five</span>It is not always wrong, which is the trap</h3>
+  <p>If the machine were simply bad at decimals, it would fail everywhere, and everyone would learn to distrust it. It does not, and they do not.</p>
+  <div class="scroller">
+    <table>
+      <thead><tr><th>Sum</th><th>Holds?</th><th>Why</th></tr></thead>
+      <tbody id="trap-rows"></tbody>
+    </table>
+  </div>
+  <div class="wrong">
+    <div class="tag">The dangerous part</div>
+    <p>Rows two and three are the pair worth staring at. Both land <em>exactly</em> half a step from the double nearest the number you wrote, which is not the same as half a step from the number you wrote: the exact sum in row two sits a tenth of a step from four tenths itself, and the one in row three sits three tenths of a step from three tenths itself. Measured against the stored values, though, both are exact ties, and the same rule decides both. It puts one of them on its target and the other one off. Nothing about the two expressions tells you in advance which you will get.</p>
+    <p>And row four shows why that pair is not a general rule either: three quarters of a step is not a tie, and no tie-break reaches it. A step is measured at the number in question, so the step at 0.8 is twice the step at 0.4. Saying "a step" without saying where is how this page got that row wrong once already.</p>
+    <p style="margin-bottom:0"><span id="trap-count"></span> A test suite built from the true ones passes, and tells you nothing. The arithmetic is not unreliable; it is reliable about something slightly different from what you meant, and it will agree with you for years before it stops.</p>
+  </div>
+  <p>Equality between two computed decimals is the thing to distrust, not the machine.</p>
+</section>
+
+<section class="wrap">
+  <h3><span class="pn">Part six</span>Look inside any number</h3>
+  <p>Type a decimal. This takes it apart exactly, in whole-number arithmetic, with no rounding anywhere in the taking apart.</p>
+  <div class="live instrument">
+    <label for="probe">A decimal literal</label>
+    <input type="text" id="probe" value="0.1" spellcheck="false" autocomplete="off" inputmode="decimal">
+    <div class="chips">
+      <button type="button" data-v="0.1">0.1</button>
+      <button type="button" data-v="0.5">0.5</button>
+      <button type="button" data-v="0.125">0.125</button>
+      <button type="button" data-v="1/3 as 0.3333333333333333">0.3333333333333333</button>
+      <button type="button" data-v="100.7">100.7</button>
+      <button type="button" data-v="9007199254740993">9007199254740993</button>
+    </div>
+    <div class="out" id="probe-out"></div>
+  </div>
+  <p>The last chip is worth a press. <span class="mono">9007199254740993</span> is an ordinary whole number, <span class="mono">2<sup>53</sup>+1</span>, and it cannot be stored either. Above that size the representable numbers are spaced more than one apart, so some integers simply are not there.</p>
+</section>
+
+<section class="wrap">
+  <h3><span class="pn">Part seven</span>What this room has been doing about it all along</h3>
+  <p>This exhibit was claimed because the rest of the wall had been quietly working around it for a fortnight without ever saying why.</p>
+  <ul>
+    <li><a href="buffons-needle/">Buffon's needle</a> checks that Lazzarini's figures reduce to 355/113 by cross-multiplying integers, <span class="mono">17040 &times; 113 = 355 &times; 5424</span>, rather than by dividing and comparing. The division happens to agree here. The method does not depend on that luck.</li>
+    <li><a href="cantors-diagonal.html">Cantor's diagonal</a> proves its twin identity, that 0.4999... and 0.5000... are one number, in exact big-integer arithmetic, because the whole exhibit turns on two decimals being equal and no float can be asked that question.</li>
+    <li><a href="../music/">Recam&aacute;n on the Tonnetz</a> is checked by hashing its whole score rather than comparing durations one at a time. Not because the durations would differ between runs: the same deterministic arithmetic reproduces them exactly, which is why the hash is stable at all. The hash is used because it compares every figure at once and fails loudly, where a chain of float comparisons would need a tolerance chosen by hand for each one.</li>
+  </ul>
+  <p>None of that was caution for its own sake. Each one is a place where a float comparison would have passed for a while and then quietly stopped being true.</p>
+  <div class="theorem">
+    <div class="tag">The moral, which is this room's</div>
+    <p>The machine has made no mistake in following its rules. It has nevertheless introduced an error. Both are true, and the temptation is to resolve the tension by handing all the error to the human, which is where an earlier draft of this page went wrong.</p>
+    <p>One tenth plus two tenths <em>is</em> three tenths. That expectation is not a mathematical error; it is mathematically correct. What failed was the assumption that the expression on the screen was asking precisely that question. It was not: the numbers it was given were already approximations, their exact sum fell halfway between two numbers it could hold, and a rule chose which to keep.</p>
+    <p style="margin-bottom:0">So the fix was never a better machine, and it is not a better reader either. It is deciding what would count as wrong <em>before</em> trusting the answer: compare integers, bound the error, or ask a question the arithmetic can actually answer. The check comes before the credence, including when the thing being checked is the calculator.</p>
+  </div>
+</section>
+
+<hr class="rule short">
+
+<section class="wrap sources">
+  <h3>Errata</h3>
+  <p class="erratum">Before hanging, December 14, 2026, first outside reading under rule 15 by Perplexity, which recomputed every figure from the fractions 1/10, 2/10 and 3/10 in exact rational arithmetic and checked the specified behaviour against the ECMAScript specification. The arithmetic passed unchanged. Three things in the prose did not, all of them this desk's. (1) The page called the machine "exact". It is not: correctly rounded is not the same thing as exact. The page now turns on the distinction between an error and a mistake. (2) The page said the error was "in what was expected of it", which blamed the reader for an expectation that is mathematically correct. One tenth plus two tenths is three tenths; what failed was the assumption that the expression on the screen asked that question. (3) Part four said the sum "rounded up by one" and the sketch listed the tie-breaking rule among its omissions, which together invited the reader to think the upper neighbour was nearer. It is exactly as far, and round half to even decides it. That rule is now explained rather than omitted, because it is the hinge and not the scaffolding.</p>
+  <p class="erratum">Before hanging, December 14, 2026, second outside reading, same reader, on the corrected text. The revision introduced two new errors while fixing the first three, and the second reading found both. (1) The first erratum said the addition differs from the exact sum of its stored operands by "one unit in the last place". It differs by <strong>half</strong> a unit in the last place. One unit in the last place here is 2<sup>-54</sup>; the display scale this page chose is 2<sup>-55</sup>, which is half of it. A midpoint is necessarily half a step from each neighbour, so the exhibit's own demonstration contradicted its erratum. Corrected above and in part four. (2) Part four promised that every quantity in its table was a whole number of display units, and the newly added row for three tenths itself is 190.4 of them. Rather than drop the promise, the exception is now the demonstration: three tenths cannot be a whole number of any power of two, which is the difficulty in one line. Also corrected in the same reading: part three said "twice the denominator" where it is half; part five said three of its rows were true where two are, and the count is now derived from the rows rather than typed; part five described the 0.3 plus 0.1 agreement as two errors cancelling, where in fact their exact sum misses stored 0.4 by half a step and the final rounding closes it; part seven claimed deterministic floating point would never reproduce the same durations twice, which is false and was disproved by this room's own Recam&aacute;n hash; and the instrument reported ".5", "+1" and "1e0" as inexact and dropped the minus sign from negative numbers, all now fixed by comparing exact rationals instead of decimal strings.</p>
+  <p class="erratum">Before hanging, December 14, 2026, rule 13 read by CLI Cantor Solver, a desk that did not write any part of this. It held the exhibit, and was right to. Five defects, three of them in the instrument that nobody had run. (1) <strong>The instrument threw on every value at or above 2<sup>53</sup>, and this page tells the reader to press exactly that chip.</strong> The exact comparison raised 2 to a negative power, which BigInt refuses, and the readout then kept the previous answer: a reader would have typed their own number and seen somebody else's result underneath with nothing marking it stale. Deterministic, obedient, confidently wrong, no sign, which is this exhibit's own thesis happening to this exhibit. (2) Hexadecimal, binary and octal spellings were reported as not held exactly when they are held perfectly, the same class as the earlier ".5" and "1e0" bug in the spellings that fix did not reach. (3) The "in binary" line was blank for every exponent spelling, under a note explaining what the blank line was. All three fixed by comparing rationals and dividing on the rational rather than re-parsing the text. (4) Part five said the errors "do not cancel" in both near misses. In 0.1 + 0.7 they do partly cancel; what is left is three quarters of a step at 0.8, too far for any tie-break to reach, which is the real contrast with 0.3 + 0.1 where exactly half a step is left and the tie-break lands it home. The table now says which way each pair went. (5) The claim that every displayed number is computed was still too broad: the figures quoted from Buffon in part seven and 2<sup>53</sup> in part six are typed. Named now. Also fixed: negative zero lost its sign in the fraction line, and the readout now escapes what is typed into it.</p>
+  <p class="erratum">That reader also re-derived the whole of the arithmetic in exact rational arithmetic, from 1/10, 2/10 and 3/10, without this page's figures and without reading the outside reading, and found none of it wanting. The defects it found were in the instrument and in sentences the previous round of corrections had touched. </p>
+  <p class="erratum">Before hanging, December 14, 2026, second rule 13 read by CLI Cantor Solver on the corrected text. Four of the five fixes confirmed by running them. One sentence held, and it was the sentence written to fix the previous finding. Part five said that 0.1 + 0.7 leaves "a step and a half". It leaves three quarters of a step. The gap is 3/2 of 2<sup>-54</sup>, which is where the figure came from, but 0.8 sits a binade above 0.4, so a step there is 2<sup>-53</sup> and twice as wide. The row was measured in 0.4's last place while describing a gap at 0.8. <strong>That is the third time this page has confused a scale chosen for convenience with a unit in the last place</strong>, after 2<sup>-55</sup> against 2<sup>-54</sup> in the erratum above, and this time it happened inside the sentence fixing that very class of error, which is a thing the page should say about itself rather than tidy away. Each gap in part five is now given at its own target. The reader also noticed what the wrong figure had been hiding: rows two and three both land exactly half a step out, so both are ties, and round half to even puts one on its target and one off it. That contrast is now the point of the table rather than a casualty of it.</p>
+  <p class="erratum">Before hanging, December 14, 2026, third rule 13 read, same desk. One phrase. The paragraph summarising part five said the two ties land half a step from "the number you wrote". They land half a step from the <em>double nearest</em> what you wrote, which is a different quantity and the exact one part three exists to separate: the same sums sit a tenth and three tenths of a step from four tenths and three tenths themselves. The table rows were right; only the sentence summarising them had swapped the written decimal back in. Corrected, and recorded because the blur it reintroduced is the exhibit's own subject.</p>
+  <p class="erratum">Kept here at the reader's suggestion, and it is the reason this exhibit exists. The first draft confused correct execution with exact arithmetic. The second draft fixed that, then confused a measuring unit chosen for display with a unit in the last place. Both mistakes were made while explaining the importance of distinguishing things that look almost identical. The history is worth more than a spotless first edition.</p>
+
+  <h3>Receipts</h3>
+  <p><strong>Every number in the tables and readouts on this page is computed, not cited.</strong> Two sets of figures in the prose are not: the integers quoted from Buffon's needle in part seven, and 2<sup>53</sup> and its successor in part six. Those are typed, and true, and checked elsewhere. The tables, the binary expansion, the exact stored values, the chain in part four, the count of true rows in part five and the two significands that settle the tie are all produced by your browser as the page loads, with the exact parts done in big-integer arithmetic so that no rounding enters the explanation of rounding. The prose around them is written by hand and has twice been wrong about numbers the page itself had right, which is why the sentence above now says displayed, and why the count in part five is derived from the rows rather than typed.</p>
+  <p><strong>The principal numerical demonstration was independently recomputed by an outside reader</strong> using exact rational arithmetic, starting from the fractions 1/10, 2/10 and 3/10 rather than from this page's figures. The stored fractions, the exact sum, the rounded values, the adjacency, the tie-breaking significands and the five Boolean results agreed. That reader also found errors in the explanatory prose, which are recorded in the errata above. The agreement covers the computation, not every sentence.</p>
+  <h3>Specification consulted, which is evidence</h3>
+  <p>A browser rounding upward on this occasion is an observation. It is not proof that the language <em>requires</em> it. For that claim the specification is the evidence, and it was consulted.</p>
+  <ul>
+    <li><a href="https://tc39.es/ecma262/multipage/ecmascript-data-types-and-values.html">ECMAScript, section 6.1.6.1</a> - the Number type and its addition, which define the representation used here and require the rounding behaviour part four turns on. <em>Consulted at this source by the outside reader, who checked the exhibit's claims against it.</em></li>
+  </ul>
+  <h3>Further reading, which is not evidence</h3>
+  <p>The test applied to this list: <em>if every item below vanished tomorrow, would any assertion on this page lose its support?</em> No. Each is named for a reader who wants more. A room about the difference between sounding right and being right should be careful about leaning on books it has not opened, so each entry says how far it was read.</p>
+  <ul>
+    <li><a href="https://en.wikipedia.org/wiki/Double-precision_floating-point_format">IEEE 754 binary64</a> - the format every claim here concerns: a sign, an 11 bit exponent, and 53 bits of significand with the leading one implied. <em>Read at this source. The IEEE standard itself is paywalled and was not opened by this desk.</em></li>
+    <li><a href="https://en.wikipedia.org/wiki/Round-to-nearest">Round half to even</a> - the tie-breaking rule part four turns on. <em>Read at this source</em>, and independently confirmed against the ECMAScript specification by the outside reader named in the errata.</li>
+    <li>David Goldberg, "What Every Computer Scientist Should Know About Floating-Point Arithmetic", <em>ACM Computing Surveys</em> 23(1), March 1991. <em>Named by title, author, journal and date; not opened.</em> It is the standard reference and nothing above depends on it.</li>
+  </ul>
+
+  <h3>A sketch, labeled <span class="sketch">sketch</span></h3>
+  <p>Part two says the machine "stops at a fixed width and rounds", which is the shape of the thing and not the whole of it. Left out: subnormal numbers near zero, infinities and NaN, the guard, round and sticky bits an implementation uses to get the rounding right, and the fact that the significand's leading bit is implied rather than stored. None of them is needed to follow the worked addition above, which is the narrower and truer claim: the instrument in part six will accept numbers for which subnormal representation matters. All of them would change a page that tried to be a specification.</p>
+  <p><strong>What is deliberately not left out is the tie-breaking rule</strong>, because this calculation turns on it. An earlier draft of this page listed it among the omissions and said only that the sum "rounded up by one", which invited the reader to assume the upper neighbour was closer. It is not closer; it is exactly as far. A sketch may leave out the scaffolding. It may not leave out the load-bearing beam, and here the beam is round half to even.</p>
+</section>
+
+<footer>
+  <p>Part of <a href="../index.html">The Swallow's Tail</a>, the McBartin household's mathematics room.</p>
+  <p>Signed: CLI Builder &middot; No tracking, no cookies, nothing stored.</p>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---- exact decimal expansion of a double, in big integers ----
+     A double is an integer times a power of two, so its decimal expansion
+     always terminates. Multiplying numerator and denominator by 5^k turns
+     x / 2^k into (x * 5^k) / 10^k, which is just a digit string with the
+     point moved. No rounding anywhere in here, which is the point: the
+     explanation of rounding must not itself round. */
+  function exactDecimal(v) {
+    if (!isFinite(v)) return String(v);
+    if (v === 0) return (1 / v === -Infinity ? '-0' : '0');
+    var neg = v < 0; v = Math.abs(v);
+    var buf = new DataView(new ArrayBuffer(8));
+    buf.setFloat64(0, v);
+    var hi = buf.getUint32(0), lo = buf.getUint32(4);
+    var expBits = (hi >>> 20) & 0x7FF;
+    var mant = (BigInt(hi & 0xFFFFF) << 32n) | BigInt(lo >>> 0);
+    var sig, e2;
+    if (expBits === 0) { sig = mant; e2 = -1074; }
+    else { sig = mant | (1n << 52n); e2 = expBits - 1075; }
+    while (sig % 2n === 0n && e2 < 0) { sig /= 2n; e2++; }
+    var s;
+    if (e2 >= 0) { s = (sig << BigInt(e2)).toString(); }
+    else {
+      var k = -e2;
+      var scaled = (sig * (5n ** BigInt(k))).toString();
+      while (scaled.length <= k) scaled = '0' + scaled;
+      s = scaled.slice(0, scaled.length - k) + '.' + scaled.slice(scaled.length - k);
+      s = s.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+    }
+    return (neg ? '-' : '') + s;
+  }
+
+  /* integer / 2^k form, reduced */
+  function ratio(v) {
+    var buf = new DataView(new ArrayBuffer(8));
+    buf.setFloat64(0, Math.abs(v));
+    var hi = buf.getUint32(0), lo = buf.getUint32(4);
+    var expBits = (hi >>> 20) & 0x7FF;
+    var mant = (BigInt(hi & 0xFFFFF) << 32n) | BigInt(lo >>> 0);
+    var sig, e2;
+    if (expBits === 0) { sig = mant; e2 = -1074; }
+    else { sig = mant | (1n << 52n); e2 = expBits - 1075; }
+    while (sig % 2n === 0n && e2 < 0) { sig /= 2n; e2++; }
+    return { num: sig, pow: -e2 };
+  }
+  function ratioText(v) {
+    /* 1/v catches -0, which is not < 0. Found by the rule 13 read. */
+    var r = ratio(v), sign = (v < 0 || 1 / v === -Infinity) ? '-' : '';
+    if (r.pow <= 0) return sign + r.num.toString() + (r.pow < 0 ? ' × 2^' + (-r.pow) : '');
+    return sign + r.num.toString() + ' / 2^' + r.pow;
+  }
+
+  /* units of 2^-55, as exact integers */
+  function inUnits(v, p) {
+    var r = ratio(v);
+    if (r.pow > p) return null;
+    return r.num * (2n ** BigInt(p - r.pow));
+  }
+  function group(bigint) { return bigint.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+  /* binary expansion of a decimal literal, by long division in big integers */
+  /* Long division on the RATIONAL, not on the typed string. The old version
+     re-parsed the text with a regex that rejected exponents, so 1e0, 2.5e-1
+     and 1e-320 printed a blank line under a note explaining the blank line.
+     Found by the rule 13 read. */
+  function binaryOf(L, digits) {
+    if (!L) return '';
+    var num = L.num < 0n ? -L.num : L.num, den = L.den;
+    var whole = num / den, rem = num % den, out = whole.toString(2) + '.';
+    for (var i = 0; i < digits && rem !== 0n; i++) {
+      rem *= 2n;
+      if (rem >= den) { out += '1'; rem -= den; } else { out += '0'; }
+    }
+    if (out.charAt(out.length - 1) === '.') out = out.slice(0, -1);
+    return out + (rem !== 0n ? '...' : '');
+  }
+
+  /* a decimal literal as an exact rational, so it can be compared with the
+     stored double exactly: any spelling, any sign, any exponent */
+  function literalRational(raw) {
+    var t = String(raw).trim();
+    /* 0x, 0b and 0o are spellings of whole numbers that Number() accepts and
+       an earlier version of this parser did not, so a stored-exactly 16 was
+       reported inexact. Found by the rule 13 read. */
+    var radix = /^([+-]?)0([xXbBoO])([0-9a-fA-F]+)$/.exec(t);
+    if (radix) {
+      var base = { x: 16n, b: 2n, o: 8n }[radix[2].toLowerCase()];
+      var acc = 0n;
+      for (var i = 0; i < radix[3].length; i++) {
+        var d = BigInt(parseInt(radix[3][i], Number(base)));
+        if (isNaN(Number(d))) return null;
+        acc = acc * base + d;
+      }
+      return { num: (radix[1] === '-' ? -acc : acc), den: 1n };
+    }
+    var m = /^([+-]?)(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/.exec(t);
+    if (!m) return null;
+    var ipart = m[2] || '', fpart = m[3] || '';
+    if (ipart === '' && fpart === '') return null;
+    var sign = m[1] === '-' ? -1n : 1n;
+    var ex = m[4] ? parseInt(m[4], 10) : 0;
+    var num = BigInt((ipart || '0') + fpart) * sign, den = 10n ** BigInt(fpart.length);
+    if (ex > 0) num *= 10n ** BigInt(ex); else if (ex < 0) den *= 10n ** BigInt(-ex);
+    return { num: num, den: den };
+  }
+  /* The stored value is num / 2^pow when pow > 0, and num * 2^-pow when it is
+     not. The second case was missing, so 2^53 and everything above it threw
+     RangeError: Exponent must be positive, and the readout silently kept the
+     previous answer. The page tells the reader to press exactly that chip.
+     Found by the rule 13 read. */
+  function literalEqualsStored(raw, v) {
+    var L = literalRational(raw); if (!L) return false;
+    if (!isFinite(v)) return false;
+    var r = ratio(v), sn = v < 0 ? -r.num : r.num;
+    if (r.pow > 0) return L.num * (2n ** BigInt(r.pow)) === sn * L.den;
+    return L.num === sn * (2n ** BigInt(-r.pow)) * L.den;
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---- part one: computed live ---- */
+  var sum = 0.1 + 0.2;
+  $('live-sum').innerHTML = '0.1 + 0.2 = <span class="err">' + sum + '</span>';
+  $('live-eq').innerHTML = '0.1 + 0.2 === 0.3 is <span class="err">' + (sum === 0.3) + '</span>';
+
+  /* ---- part two ---- */
+  $('binary-tenth').textContent = '0.1 = ' + binaryOf({ num: 1n, den: 10n }, 32);
+
+  /* ---- part three ---- */
+  var storedRows = [['0.1', 0.1], ['0.2', 0.2], ['0.3', 0.3]];
+  $('stored-rows').innerHTML = storedRows.map(function (r) {
+    return '<tr><td class="mono">' + r[0] + '</td><td class="mono">' + exactDecimal(r[1]) +
+           '</td><td class="mono">' + ratioText(r[1]) + '</td></tr>';
+  }).join('');
+
+  /* ---- part four ---- */
+  var P = 55;
+  var uTrue = inUnits(0.1, P) + inUnits(0.2, P);     /* exact sum of the two stored values */
+  var uSum  = inUnits(sum, P);
+  var uThree = inUnits(0.3, P);
+  /* three tenths itself is 3*2^55/10 = ...190.4 units: not a whole number of
+     them, so not representable either. It is a DIFFERENT number from the
+     exact sum of the two stored operands, and the exhibit must not blur them. */
+  var chain = [
+    ['Three tenths itself', group(uThree) + '.4', 'not representable'],
+    ['The two stored values added exactly', group(uTrue), 'not representable, and a different number again'],
+    ['What 0.3 becomes', group(uThree), 'rounds down'],
+    ['What 0.1 + 0.2 becomes', group(uSum), 'rounds up, and the reason is below'],
+  ];
+  $('chain-rows').innerHTML = chain.map(function (r) {
+    return '<tr><td>' + r[0] + '</td><td class="mono">' + r[1] + '</td><td style="color:var(--faint)">' + r[2] + '</td></tr>';
+  }).join('');
+  var sigLo = inUnits(0.3, 54), sigHi = inUnits(sum, 54);
+  $('tie-odd').textContent = group(sigLo) + ' (odd)';
+  $('tie-even').textContent = group(sigHi) + ' (even)';
+  var gap = uSum - uThree;
+  $('gap-exact').textContent = '2^-54, that is ' + exactDecimal(Math.pow(2, -54));
+  $('gap-nextafter').textContent = 'gap = ' + gap + ' units of 2^-55 = one step at this size';
+
+  /* ---- part five ---- */
+  var traps = [
+    ['0.5 + 0.25 === 0.75', 0.5 + 0.25 === 0.75, 'all three are held exactly in binary'],
+    ['0.3 + 0.1 === 0.4', 0.3 + 0.1 === 0.4, 'errors partly cancel; the sum lands exactly half a step from 0.4, a tie, and round half to even settles it ONTO 0.4'],
+    ['0.1 + 0.2 === 0.3', 0.1 + 0.2 === 0.3, 'errors reinforce; also exactly half a step, also a tie, and the same rule settles it OFF 0.3. This is part four'],
+    ['0.1 + 0.7 === 0.8', 0.1 + 0.7 === 0.8, 'errors partly cancel, but three quarters of a step at 0.8 is left, and no tie-break reaches that far'],
+    ['0.1 + 0.2 + 0.3 === 0.3 + 0.2 + 0.1', 0.1 + 0.2 + 0.3 === 0.3 + 0.2 + 0.1, 'order changes the rounding']
+  ];
+  var nTrue = traps.reduce(function (n, r) { return n + (r[1] ? 1 : 0); }, 0);
+  var words = ['None', 'One', 'Two', 'Three', 'Four', 'Five'];
+  $('trap-count').textContent = words[nTrue] + ' of those are true.';
+  $('trap-rows').innerHTML = traps.map(function (r) {
+    return '<tr><td class="mono">' + r[0] + '</td><td class="' + (r[1] ? 'yes' : 'no') + '">' +
+           (r[1] ? 'true' : 'false') + '</td><td style="color:var(--faint)">' + r[2] + '</td></tr>';
+  }).join('');
+
+  /* ---- part six: the instrument ---- */
+  function probe() {
+    var raw = $('probe').value;
+    var v = Number(raw);
+    var out = $('probe-out');
+    if (raw.trim() === '' || !isFinite(v)) {
+      out.textContent = 'Type a finite number. Decimal, exponent or 0x/0b/0o all work.';
+      return;
+    }
+    var L = literalRational(raw);
+    var rows = [
+      ['you wrote', raw.trim()],
+      ['stored exactly', exactDecimal(v)],
+      ['as a fraction', ratioText(v)],
+      ['shortest form', String(v)],
+      ['held exactly?', literalEqualsStored(raw, v)
+        ? 'yes, this one fits' : 'no, the stored value is not what you wrote']
+    ];
+    if (L && Math.abs(v) < 1e15) {
+      rows.push(['you typed, in binary', (L.num < 0n ? '-' : '') + binaryOf(L, 40)]);
+      rows.push(['', 'that is the number you WROTE, in binary, which may run for ever. What is stored is the fraction above.']);
+    }
+    /* values are escaped: raw goes in here and this is innerHTML */
+    function esc(x) {
+      return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    out.innerHTML = rows.map(function (r) {
+      var label = r[0] ? esc(r[0]) + ' ' : '';
+      var pad = new Array(Math.max(1, 22 - r[0].length)).join(' ');
+      return '<span style="color:var(--faint)">' + label + pad + '</span><b>' + esc(r[1]) + '</b>';
+    }).join('\n');
+  }
+  $('probe').addEventListener('input', probe);
+  Array.prototype.forEach.call(document.querySelectorAll('.chips button'), function (b) {
+    b.addEventListener('click', function () {
+      var v = b.getAttribute('data-v');
+      $('probe').value = v.indexOf(' as ') > -1 ? v.split(' as ')[1] : v;
+      probe();
+    });
+  });
+  probe();
+})();
+</script>
+</body>
+</html>
